@@ -44,7 +44,7 @@
   --admin-side-w: 244px;
   --radius: 12px;
   /* 版式 */
-  --doc-w: 1060px;
+  --doc-w: 820px;
   --read-w: 1060px;
   --measure: 52em;
   --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -279,8 +279,12 @@ html.dark .kb-dist-legend .lg-n { --dot: #5b6474; }
 .badge.warning { color: var(--yellow); }
 .badge.normal { color: var(--t3); }
 .card .card-body { font-size: 15.5px; line-height: 1.78; color: var(--t2); }
-.card .card-body > p, .card .card-body > ul, .card .card-body > ol,
-.card .card-body > blockquote, .card .card-body > pre { max-width: var(--measure); }
+.card .card-body p, .card .card-body ul, .card .card-body ol,
+.card .card-body blockquote, .card .card-body pre { max-width: var(--measure); }
+/* 自动布局：独占一段的图片自动居中；表格按内容自适应、超宽时不被撑破 */
+.card .card-body p:has(> img:only-child):not([style*="text-align"]) { text-align: center; }
+.card .card-body table { table-layout: auto; max-width: 100%; }
+.card .card-body td, .card .card-body th { overflow-wrap: anywhere; }
 .card .card-body p { margin-bottom: 10px; }
 .card .card-body p:last-child { margin-bottom: 0; }
 .card .card-body strong, .card .card-body b { color: var(--t1); font-weight: 600; }
@@ -598,6 +602,8 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .kb-ed-tbl-ops .kb-ed-lab { font-size:11.5px; color:var(--t3); letter-spacing:.02em; }
 .kb-ed-toolbar input.kb-ed-num { width:74px; height:30px; border:1px solid var(--divider); border-radius:6px; background:var(--surface); color:var(--t1); font-size:12px; padding:0 6px; font-variant-numeric:tabular-nums; }
 .kb-ed-toolbar input.kb-ed-num::placeholder { color:var(--t3); }
+body.kb-dragging, body.kb-dragging * { user-select:none !important; }
+.kb-rich-editor table { cursor:default; }
 .kb-rich-editor { min-height:182px; max-height:56vh; overflow:auto; border:1px solid var(--divider); border-radius:10px; background:var(--bg-soft); padding:12px 14px; line-height:1.75; font-size:15px; outline:none; transition:border-color .16s; }
 .kb-rich-editor:focus { border-color:var(--brand); }
 .kb-rich-editor p { margin:0 0 8px; }
@@ -616,6 +622,7 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .card-body td, .card-body th, .kb-rich-editor td, .kb-rich-editor th {
   border-width:var(--kb-bw, 1px); border-style:solid; border-color:var(--divider);
   padding:7px 10px; text-align:left; vertical-align:middle; word-break:break-word;
+  box-sizing:border-box;
 }
 .card-body th, .kb-rich-editor th { background:var(--bg-alt); font-weight:600; color:var(--t2); }
 .card-body pre, .kb-rich-editor pre { background:var(--bg-alt); border:1px solid var(--hairline); border-radius:10px; padding:12px 14px; overflow:auto; font-family:var(--font-mono); font-size:13px; line-height:1.65; margin:12px 0; }
@@ -3243,6 +3250,95 @@ kbInitSideResizers();
     kbCurCell=null; window.kbTblSync();
   };
 
+  /* ===== 一键自动排版：表格按内容自适应、图片居中、清理空行 ===== */
+  window.kbAutoLayout=function(){
+    const root=kbEdRoot(); if(!root) return;
+    root.querySelectorAll('table').forEach(function(tb){
+      tb.style.tableLayout='auto';
+      tb.style.width='100%';
+      [...tb.querySelectorAll('td,th')].forEach(function(c){
+        c.style.removeProperty('width');
+        const imgs=c.querySelectorAll('img');
+        const txt=(c.textContent||'').replace(/\s/g,'');
+        if(imgs.length && txt.length<=1){ c.style.textAlign='center'; }
+        c.style.verticalAlign='middle';
+        if(!c.innerHTML.trim()) c.innerHTML='&nbsp;';
+      });
+    });
+    [...root.children].forEach(function(el){
+      if(el.tagName==='P' && el.children.length===1 && el.firstElementChild.tagName==='IMG') el.style.textAlign='center';
+    });
+    let blank=0;
+    [...root.children].forEach(function(el){
+      const isBlank = el.tagName==='P' && !el.textContent.trim() && !el.querySelector('img,table,span.kb-math');
+      if(isBlank){ blank++; if(blank>1) el.remove(); } else { blank=0; }
+    });
+    const edgeBlank=function(el){ return el && el.tagName==='P' && !el.textContent.trim() && !el.querySelector('img,table,span.kb-math'); };
+    while(edgeBlank(root.firstElementChild)) root.firstElementChild.remove();
+    while(edgeBlank(root.lastElementChild)) root.lastElementChild.remove();
+    toastMsg('已自动排版：表格自适应、图片居中、多余空行已清理');
+  };
+
+  /* ===== 鼠标拖拽调整表格列宽 / 行高（拖动单元格右/下边框） ===== */
+  (function(){
+    let drag=null;
+    const EDGE=6;
+    function hit(ev){
+      const root=kbEdRoot(); if(!root) return null;
+      const n=ev.target;
+      if(!n || !n.closest) return null;
+      const cell=n.closest('td,th');
+      if(!cell || !root.contains(cell)) return null;
+      const r=cell.getBoundingClientRect();
+      if(ev.clientX >= r.right-EDGE) return { cell:cell, mode:'col' };
+      if(ev.clientY >= r.bottom-EDGE) return { cell:cell, mode:'row' };
+      return { cell:cell, mode:'' };
+    }
+    document.addEventListener('mousemove', function(ev){
+      const root=kbEdRoot(); if(!root) return;
+      if(drag){
+        if(drag.mode==='col'){
+          const w=Math.max(48, Math.round(drag.w0+(ev.clientX-drag.x0)));
+          drag.cells.forEach(function(c){ c.style.width=w+'px'; });
+        } else {
+          const h=Math.max(24, Math.round(drag.h0+(ev.clientY-drag.y0)));
+          [...drag.row.cells].forEach(function(c){ c.style.height=h+'px'; });
+        }
+        return;
+      }
+      const h=hit(ev);
+      if(h && h.mode){ root.style.cursor = h.mode==='col' ? 'col-resize' : 'row-resize'; }
+      else if(root.style.cursor){ root.style.cursor=''; }
+    }, true);
+    document.addEventListener('mousedown', function(ev){
+      const h=hit(ev);
+      if(!h || !h.mode) return;
+      const cell=h.cell, table=cell.closest('table');
+      if(!table) return;
+      const idx=cell.cellIndex;
+      drag={
+        mode:h.mode, table:table,
+        cells:[...table.rows].map(function(row){ return row.cells[idx]; }).filter(Boolean),
+        row:cell.parentElement,
+        x0:ev.clientX, y0:ev.clientY,
+        w0:cell.getBoundingClientRect().width,
+        h0:cell.parentElement.getBoundingClientRect().height
+      };
+      if(h.mode==='col') table.style.tableLayout='fixed';
+      ev.preventDefault(); ev.stopPropagation();
+      kbCurCell=cell;
+      document.body.style.cursor = h.mode==='col' ? 'col-resize' : 'row-resize';
+      document.body.classList.add('kb-dragging');
+    }, true);
+    document.addEventListener('mouseup', function(){
+      if(!drag) return;
+      drag=null;
+      document.body.style.cursor='';
+      document.body.classList.remove('kb-dragging');
+      const root=kbEdRoot(); if(root) root.style.cursor='';
+    }, true);
+  })();
+
   function localInputDate(v){ if(!v)return ''; const d=new Date(v); if(Number.isNaN(d.getTime()))return ''; const z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }
   window.editItem=function(iid){
     document.getElementById('modalBox').classList.add('modal-wide');
@@ -3307,6 +3403,7 @@ kbInitSideResizers();
           <button type="button" class="btn btn-sm" onclick="document.getElementById('fItFiles').click()">导入文件</button>
           <button type="button" class="btn btn-sm" onclick="kbEdOpenFormula()" title="插入 LaTeX / MathML 公式">ƒ(x) 公式</button>
           <button type="button" class="btn btn-sm" onclick="kbEdClearFormat()" title="清除格式">清除格式</button>
+          <button type="button" class="btn btn-sm" onclick="kbAutoLayout()" title="表格按内容自适应、图片居中、清理多余空行">自动排版</button>
           <span class="kb-ed-img-ops" id="kbEdImgOps" style="display:none;">
             <button type="button" class="btn btn-sm" onclick="kbEdImgAlign('left')" title="图片左对齐">左</button>
             <button type="button" class="btn btn-sm" onclick="kbEdImgAlign('center')" title="图片居中">居中</button>
