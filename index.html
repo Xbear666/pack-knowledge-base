@@ -518,9 +518,11 @@ html.dark .chip:hover { border-color:#4a4a52; }
 .kb-ed-toolbar input.kb-ed-color::-webkit-color-swatch-wrapper { padding:0; }
 .kb-ed-toolbar input.kb-ed-color::-webkit-color-swatch { border:none; border-radius:5px; }
 .kb-ed-toolbar input.kb-ed-color::-moz-color-swatch { border:none; border-radius:5px; }
-.card-body table, .kb-rich-editor table { border-collapse:collapse; width:100%; margin:10px 0; }
-.card-body td, .card-body th, .kb-rich-editor td, .kb-rich-editor th { border:1px solid var(--divider); padding:6px 10px; font-size:13.5px; }
-.card-body th, .kb-rich-editor th { background:var(--bg-soft); font-weight:700; }
+.card-body table, .kb-rich-editor table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+.card-body td, .card-body th, .kb-rich-editor td, .kb-rich-editor th { border:1px solid var(--divider); padding:8px 11px; text-align:left; }
+.card-body th, .kb-rich-editor th { background:var(--bg-alt); font-weight:600; color:var(--t2); }
+.card-body pre, .kb-rich-editor pre { background:var(--bg-alt); border:1px solid var(--hairline); border-radius:10px; padding:12px 14px; overflow:auto; font-family:var(--font-mono); font-size:13px; line-height:1.65; margin:12px 0; }
+.card-body code { font-family:var(--font-mono); font-size:.92em; background:var(--bg-mute); border-radius:4px; padding:1px 5px; }
 
 /* 公式（LaTeX / MathML） */
 .kb-math { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size:.92em; background:var(--bg-mute); border:1px dashed var(--divider); border-radius:5px; padding:0 5px; white-space:nowrap; }
