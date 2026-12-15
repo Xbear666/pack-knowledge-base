@@ -179,8 +179,14 @@ input, textarea, select { font-family: inherit; font-size: 14px; }
   border-bottom: 1px solid var(--divider);
 }
 .doc-head h1 {
-  font-family: var(--font-serif); font-size: 34px; line-height: 1.28; font-weight: 600;
-  letter-spacing: 0; color: var(--t1);
+  font-family: var(--font-ui); font-size: 30px; line-height: 1.3; font-weight: 700;
+  letter-spacing: -.021em; color: var(--t1);
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+}
+.doc-head .doc-ver {
+  flex: none; align-self: center; font-size: 12px; font-weight: 500; letter-spacing: .01em;
+  color: var(--t3); border: 1px solid var(--divider); border-radius: 4px; padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
 }
 .doc-head .desc { color: var(--t2); font-size: 14px; line-height: 1.7; max-width: 60ch; margin-top: 10px; }
 
@@ -2092,7 +2098,11 @@ kbInitSideResizers();
     if (!body) return;
     body.innerHTML = '';
     document.getElementById('brandName').textContent = appData.bookTitle;
-    document.getElementById('docTitle').textContent = appData.bookTitle;
+    const ttl = String(appData.bookTitle || '').trim();
+    const ttlMatch = ttl.match(/^(.*?)[\s\-－—–]*(V\d+(?:\.\d+)*)$/i);
+    document.getElementById('docTitle').innerHTML = (ttlMatch && ttlMatch[1].trim())
+      ? `${kbEsc(ttlMatch[1].trim())}<span class="doc-ver">${kbEsc(ttlMatch[2])}</span>`
+      : kbEsc(ttl);
     document.getElementById('docDesc').textContent = appData.bookDesc;
     document.title = appData.bookTitle;
     const totalChapters = appData.chapters.length, totalItems = kbTotalCount();
