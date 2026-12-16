@@ -48,6 +48,8 @@
   --read-w: 1060px;
   --measure: 76em;
   --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  /* 文档正文字体：Times New Roman 排在首位，只命中英文、数字、罗马数字与符号，中文自动回落到后面的中文字体 */
+  --font-doc: "Times New Roman", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-serif: Georgia, "Times New Roman", "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", SimSun, serif;
   --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -171,7 +173,7 @@ input, textarea, select { font-family: inherit; font-size: 14px; }
   padding: calc(var(--nav-h) + 24px) 28px 72px;
   margin-left: var(--side-w);
 }
-.doc { max-width: var(--doc-w); margin: 0 auto; }
+.doc { max-width: var(--doc-w); margin: 0 auto; font-family: var(--font-doc); }
 
 /* 文档头：不加卡片，用字阶与细线立骨架 */
 .doc-head {
@@ -240,7 +242,7 @@ html.dark .kb-dist-legend .lg-n { --dot: #5b6474; }
   align-self: center;
 }
 
-/* 条目：纸面内的分行，优先级用 2px 边条编码 */
+/* 条目：纸面内的分行；重要/注意用整卡浅色底表达（不再使用左侧高亮条） */
 .card {
   background: transparent; border: 0; border-top: 1px solid var(--hairline);
   border-radius: 0; padding: 19px 22px 17px; margin: 0;
@@ -249,21 +251,18 @@ html.dark .kb-dist-legend .lg-n { --dot: #5b6474; }
 }
 .card:hover { background: var(--surface-2); }
 .card:first-of-type { border-top: 0; }
-.card[data-level="important"] { box-shadow: inset 2px 0 0 var(--lvl-bar, var(--red)); }
-.card[data-level="warning"] { box-shadow: inset 2px 0 0 var(--lvl-bar, var(--yellow)); }
+.card[data-level="important"], .card[data-level="warning"] {
+  background: color-mix(in srgb, var(--lvl-color, var(--red)) 7%, var(--bg));
+}
+.card[data-level="important"]:hover { background: color-mix(in srgb, var(--lvl-color, var(--red)) 10%, var(--bg)); }
+.card[data-level="warning"]:hover { background: color-mix(in srgb, var(--lvl-color, var(--yellow)) 10%, var(--bg)); }
+html.dark .card[data-level="important"], html.dark .card[data-level="warning"] { background: color-mix(in srgb, var(--lvl-color, var(--red)) 14%, var(--bg)); }
+html.dark .card[data-level="important"]:hover, html.dark .card[data-level="warning"]:hover { background: color-mix(in srgb, var(--lvl-color, var(--red)) 18%, var(--bg)); }
 .card-depth-2 { padding-left: 46px; }
 .card-depth-3 { padding-left: 70px; }
-.card-depth-2::before, .card-depth-3::before {
-  content: ""; position: absolute; top: 24px; bottom: 12px; width: 2px;
-  border-radius: 2px; background: var(--divider);
-}
-.card-depth-2::before { left: 26px; }
-.card-depth-3::before { left: 50px; }
 @media (max-width:768px){
   .card-depth-2 { padding-left: 36px; }
-  .card-depth-2::before { left: 20px; }
   .card-depth-3 { padding-left: 52px; }
-  .card-depth-3::before { left: 36px; }
 }
 .card .card-title {
   font-size: 16.5px; font-weight: 600; letter-spacing: 0; line-height: 1.45;
@@ -286,6 +285,27 @@ html.dark .kb-dist-legend .lg-n { --dot: #5b6474; }
 .card .card-body p:has(> img) { max-width: 100%; }
 .card .card-body table { table-layout: auto; max-width: 100%; }
 .card .card-body td, .card .card-body th { overflow-wrap: anywhere; }
+/* 正文图片：鼠标双击打开大图 */
+.card .card-body img:not([data-kb-attachment-image]) { cursor: zoom-in; }
+/* 图名 / 表名：居中显示（如「图3-1 …」「表3-1 …」） */
+.kb-caption, .card-body .kb-caption, .kb-rich-editor .kb-caption {
+  text-align: center; margin: 6px 0 14px; font-size: 14px; line-height: 1.6; color: var(--t2); font-weight: 500;
+}
+/* 公式段：默认居中，可在编辑器用左/中/右对齐任意摆放 */
+.kb-formula-p, .card-body .kb-formula-p, .kb-rich-editor .kb-formula-p { text-align: center; margin: 12px 0; overflow-x: auto; overflow-y: hidden; }
+.card-body .kb-formula-p math, .kb-rich-editor .kb-formula-p math { font-size: 1.06em; }
+/* 原 Word 内嵌 Excel 模板转换出的工作表 */
+.kb-ole-note, .kb-ole-cap { font-size: 12.5px; color: var(--t3); line-height: 1.65; margin: 8px 0 4px; max-width: var(--measure); }
+.kb-ole-cap { font-weight: 600; color: var(--t2); }
+.card-body .kb-xls-wrap, .kb-rich-editor .kb-xls-wrap { margin: 6px 0 14px; overflow-x: auto; border: 1px solid var(--divider); border-radius: 8px; background: var(--bg); }
+.card-body table.kb-xls, .kb-rich-editor table.kb-xls { margin: 0; width: auto; min-width: 100%; table-layout: auto; border-collapse: collapse; font-size: 12.5px; line-height: 1.55; }
+.card-body table.kb-xls td, .card-body table.kb-xls th, .kb-rich-editor table.kb-xls td, .kb-rich-editor table.kb-xls th {
+  border: 0; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+  padding: 3px 7px; vertical-align: top; white-space: normal; min-width: 58px; max-width: 300px; color: var(--t2); overflow-wrap: anywhere;
+}
+.card-body table.kb-xls th, .kb-rich-editor table.kb-xls th { background: var(--bg-alt); color: var(--t1); font-weight: 600; text-align: center; }
+.card-body table.kb-xls tr:last-child td, .kb-rich-editor table.kb-xls tr:last-child td { border-bottom: 0; }
+.card-body table.kb-xls td.kb-xls-sec, .kb-rich-editor table.kb-xls td.kb-xls-sec { background: color-mix(in srgb, var(--brand) 7%, var(--bg)); color: var(--t1); font-weight: 600; text-align: left; max-width: none; }
 .card .card-body p { margin-bottom: 10px; }
 .card .card-body p:last-child { margin-bottom: 0; }
 .card .card-body strong, .card .card-body b { color: var(--t1); font-weight: 600; }
@@ -605,7 +625,7 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .kb-ed-toolbar input.kb-ed-num::placeholder { color:var(--t3); }
 body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 .kb-rich-editor table { cursor:default; }
-.kb-rich-editor { min-height:182px; max-height:56vh; overflow:auto; border:1px solid var(--divider); border-radius:10px; background:var(--bg-soft); padding:12px 14px; line-height:1.75; font-size:15px; outline:none; transition:border-color .16s; }
+.kb-rich-editor { min-height:182px; max-height:56vh; overflow:auto; border:1px solid var(--divider); border-radius:10px; background:var(--bg-soft); padding:12px 14px; line-height:1.75; font-size:15px; outline:none; transition:border-color .16s; font-family:var(--font-doc); }
 .kb-rich-editor:focus { border-color:var(--brand); }
 .kb-rich-editor p { margin:0 0 8px; }
 .kb-rich-editor img { max-width:100%; height:auto; border-radius:6px; margin:4px 6px; display:inline-block; vertical-align:middle; }
@@ -631,8 +651,9 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 
 /* 公式（LaTeX / MathML） */
 .kb-math { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size:.92em; background:var(--bg-mute); border:1px dashed var(--divider); border-radius:5px; padding:0 5px; white-space:nowrap; }
-.kb-formula-block { display:block; text-align:center; margin:12px 0; overflow-x:auto; padding:4px 0; }
+.kb-formula-block { display:block; margin:12px 0; overflow-x:auto; padding:4px 0; }
 .kb-formula-block .kb-math { white-space:normal; }
+.kb-formula-block .katex-display { text-align:inherit; }
 .card-body math, .kb-rich-editor math { margin:0 2px; }
 .kb-formula-preview { border:1px solid var(--divider); border-radius:8px; background:var(--bg-soft); padding:12px; margin-top:10px; min-height:42px; font-size:15px; overflow-x:auto; }
 .kb-formula-editor textarea { width:100%; min-height:84px; resize:vertical; border:1px solid var(--divider); border-radius:6px; background:var(--bg); padding:8px 12px; font-family:ui-monospace,Consolas,monospace; font-size:13px; line-height:1.6; outline:none; }
@@ -671,6 +692,20 @@ html.dark .kb-fav.active { color:var(--yellow); }
 .kb-import-extracted pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.65 ui-monospace,Consolas,monospace; padding:12px; border-radius:8px; background:var(--bg-mute); max-height:none; }
 #kbPrintExport { display:none; }
 @media print { body > *:not(#kbPrintExport) { display:none!important; } #kbPrintExport { display:block!important; color:#222!important; background:#fff!important; font-family:Arial,"Microsoft YaHei",sans-serif; font-size:11pt; line-height:1.65; padding:0; } #kbPrintExport h1 { font-size:22pt; margin:0 0 8pt; } #kbPrintExport h2 { font-size:16pt; border-bottom:1px solid #bbb; margin:22pt 0 8pt; padding-bottom:4pt; page-break-after:avoid; } #kbPrintExport h3 { font-size:12pt; margin:12pt 0 4pt; page-break-after:avoid; } #kbPrintExport article { page-break-inside:avoid; border:1px solid #ddd; border-radius:6px; padding:10pt; margin:0 0 10pt; } #kbPrintExport img { max-width:100%; max-height:500px; } #kbPrintExport a { color:#23408f; text-decoration:underline; } }
+/* ===== 正文图片灯箱：双击图片放大，可滚轮缩放 / 拖动 / Esc 关闭 ===== */
+.kb-lightbox { position:fixed; inset:0; z-index:1200; background:rgba(10,13,18,.86); display:none; overflow:hidden; touch-action:none; }
+.kb-lightbox.active { display:block; }
+.kb-lb-stage { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; cursor:grab; }
+.kb-lb-stage.dragging { cursor:grabbing; }
+.kb-lb-img { max-width:none; max-height:none; width:auto; height:auto; border-radius:6px; background:#fff; box-shadow:0 26px 70px rgba(0,0,0,.55); user-select:none; -webkit-user-drag:none; transform-origin:center center; will-change:transform; pointer-events:auto; }
+.kb-lb-close { position:absolute; top:14px; right:16px; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; font-size:22px; line-height:1; display:grid; place-items:center; }
+.kb-lb-close:hover { background:rgba(255,255,255,.28); }
+.kb-lb-tools { position:absolute; left:50%; bottom:20px; transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:rgba(20,24,30,.82); border:1px solid rgba(255,255,255,.14); color:#fff; font-size:12.5px; }
+.kb-lb-tools button { min-width:32px; height:30px; padding:0 10px; border-radius:999px; color:#fff; background:rgba(255,255,255,.10); font-size:14px; line-height:1; }
+.kb-lb-tools button:hover { background:rgba(255,255,255,.24); }
+.kb-lb-tools .kb-lb-pct { min-width:52px; text-align:center; font-variant-numeric:tabular-nums; opacity:.9; }
+.kb-lb-hint { position:absolute; left:16px; top:20px; color:rgba(255,255,255,.72); font-size:12px; letter-spacing:.02em; pointer-events:none; }
+@media print { .kb-lightbox { display:none !important; } }
 .card.highlight-target { animation:kb-flash 1.8s ease-out; }
 @keyframes kb-flash { 0%,22% { background:var(--brand-soft); } 100% { background:transparent; } }
 .kb-empty-action { display:inline-flex; margin-top:14px; border:1px solid var(--divider); border-radius:8px; padding:6px 13px; color:var(--brand); font-size:13px; }
@@ -1821,7 +1856,19 @@ kbInitSideResizers();
     return { key: c.key, name: nm, color: kbSafeColor(c.color, d.color), soft: kbSafeColor(c.soft, d.soft) };
   }
   function kbLevelName(key){ return kbLevelConfig(key).name; }
-  const ALLOWED_TAGS = new Set(['A','P','BR','HR','STRONG','B','EM','I','U','S','DEL','INS','H1','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','PRE','CODE','TABLE','THEAD','TBODY','TFOOT','TR','TH','TD','DIV','SPAN','IMG','SUP','SUB','SMALL','DL','DT','DD','MATH','MI','MN','MO','MFRAC','MSUP','MSUB','MSUBSUP','MSQRT','MROW','MTEXT','MSPACE','MOVER','MUNDER','MUNDEROVER','MPADDED','MPHANTOM','MTABLE','MTR','MTD','MSELECT','MS','MSCRIPT','MMULTISCRIPTS','MSGROUP','MSROW','MNOTATION','MERROR','MENCODED']);
+  /* 由级别颜色得到浅色填充（用于筛选按钮 / 浅底），不依赖主题 */
+  function kbSoftTint(color, alpha){
+    const a = alpha == null ? 0.13 : alpha;
+    const s = String(color || '').trim();
+    let m = /^#([0-9a-f]{6})$/i.exec(s);
+    if (m) { const n = parseInt(m[1], 16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+    m = /^#([0-9a-f]{3})$/i.exec(s);
+    if (m) { const h = m[1]; return `rgba(${parseInt(h[0]+h[0],16)},${parseInt(h[1]+h[1],16)},${parseInt(h[2]+h[2],16)},${a})`; }
+    m = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/.exec(s);
+    if (m) return `rgba(${m[1]},${m[2]},${m[3]},${a})`;
+    return `color-mix(in srgb, ${s} ${Math.round(a*100)}%, transparent)`;
+  }
+  const ALLOWED_TAGS = new Set(['A','P','BR','HR','STRONG','B','EM','I','U','S','DEL','INS','H1','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','PRE','CODE','TABLE','CAPTION','COLGROUP','COL','THEAD','TBODY','TFOOT','TR','TH','TD','DIV','SPAN','IMG','SUP','SUB','SMALL','DL','DT','DD','MATH','MI','MN','MO','MFRAC','MSUP','MSUB','MSUBSUP','MSQRT','MROW','MTEXT','MSPACE','MOVER','MUNDER','MUNDEROVER','MPADDED','MPHANTOM','MTABLE','MTR','MTD','MSELECT','MS','MSCRIPT','MMULTISCRIPTS','MSGROUP','MSROW','MNOTATION','MERROR','MENCODED']);
   const MATHML_TAGS = new Set(['MATH','MI','MN','MO','MFRAC','MSUP','MSUB','MSUBSUP','MSQRT','MROW','MTEXT','MSPACE','MOVER','MUNDER','MUNDEROVER','MPADDED','MPHANTOM','MTABLE','MTR','MTD','MSELECT','MS','MSCRIPT','MMULTISCRIPTS','MSGROUP','MSROW','MNOTATION','MERROR','MENCODED']);
   const DROP_TAGS = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','SELECT','TEXTAREA','META','LINK','SVG','VIDEO','AUDIO','SOURCE','CANVAS']);
 
@@ -1829,10 +1876,11 @@ kbInitSideResizers();
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   function kbSafeInlineStyle(tag, v) {
-    const allowTags = ['SPAN','P','DIV','TD','TH','LI','H1','H2','H3','H4','H5','H6'];
+    const allowTags = ['SPAN','P','DIV','TD','TH','LI','H1','H2','H3','H4','H5','H6','TABLE','TR','COL','COLGROUP','CAPTION'];
     if (!allowTags.includes(tag)) return null;
     const fontWhitelist = ['microsoft yahei','simsun','fangsong','simhei','times new roman','arial','sans-serif','serif','monospace','songti','heiti','fangsong_gb2312'];
     const colorRe = /^(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*[0-9.]+\s*\)|[a-zA-Z]+)$/;
+    const sizeRe = /^\d+(?:\.\d+)?(px|%|em)$/;
     const decls = String(v||'').split(';').map(s => s.trim()).filter(Boolean);
     const out = [];
     decls.forEach(d => {
@@ -1840,12 +1888,28 @@ kbInitSideResizers();
       const prop = d.slice(0, idx).trim().toLowerCase(), val = d.slice(idx+1).trim();
       if ((prop === 'color' || prop === 'background-color') && colorRe.test(val)) { out.push(prop + ':' + val); }
       else if (prop === 'font-size' && /^\d+(?:\.\d+)?(px|%)$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === 'font-weight' && /^(normal|bold|[1-9]00)$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === 'text-align' && /^(left|center|right|justify)$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === 'line-height' && /^(normal|\d+(?:\.\d+)?(px|%|em)?)$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === 'font-family') {
-        const names = val.split(',').map(x => x.trim().replace(/^["']|["']$/g, '').toLowerCase());
-        if (names.length && names.every(n => fontWhitelist.includes(n))) out.push('font-family:' + val);
+        const rawNames = val.split(',').map(x => x.trim()).filter(Boolean);
+        const names = rawNames.map(x => x.replace(/^["']|["']$/g, '').toLowerCase());
+        if (names.length && names.every(n => fontWhitelist.includes(n))) {
+          /* 全文西文（英文 / 数字 / 罗马符号）统一 Times New Roman，其余字体只作为中文回落 */
+          out.push('font-family:' + (names.includes('times new roman') ? rawNames.join(', ') : '"Times New Roman", ' + rawNames.join(', ')));
+        }
       }
+      /* 表格排版：列宽、行高、单元格对齐、线宽（含 Word 导入的固定布局表） */
+      else if (prop === 'vertical-align' && (tag === 'TD' || tag === 'TH') && /^(top|middle|bottom)$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === 'width' && ['TABLE','TD','TH','COL','COLGROUP'].includes(tag) && /^\d+(?:\.\d+)?(px|%)$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === 'height' && ['TR','TD','TH'].includes(tag) && /^\d+(?:\.\d+)?(px|%)$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === 'border-width' && ['TABLE','TD','TH'].includes(tag) && /^(?:\d+(?:\.\d+)?(?:px|em)|var\(--kb-bw\))$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === 'border-collapse' && tag === 'TABLE' && /^(collapse|separate)$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === 'table-layout' && tag === 'TABLE' && /^(auto|fixed)$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === '--kb-bw' && tag === 'TABLE' && /^\d+(?:\.\d+)?(?:px|em)$/.test(val)) { out.push(prop + ':' + val); }
+      /* 段落左右缩进：用于让公式等段落在页面内任意摆放 */
+      else if ((prop === 'margin-left' || prop === 'margin-right') && tag === 'P' && /^\d+(?:\.\d+)?(px|%)$/.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === 'text-indent' && tag === 'P' && /^-?\d+(?:\.\d+)?(px|em)$/.test(val)) { out.push(prop + ':' + val); }
     });
     return out.length ? out.join(';') : null;
   }
@@ -1929,7 +1993,8 @@ kbInitSideResizers();
     if (!root) return '';
     function visit(parent) {
       [...parent.children].forEach(el => {
-        const tag = el.tagName;
+        /* MathML 元素在 HTML 文档里 tagName 为小写（math / mi / mfrac…），统一转大写匹配白名单 */
+        const tag = String(el.tagName || '').toUpperCase();
         if (DROP_TAGS.has(tag)) { el.remove(); return; }
         if (!ALLOWED_TAGS.has(tag)) {
           visit(el);
@@ -1942,7 +2007,7 @@ kbInitSideResizers();
           const n = attr.name.toLowerCase(), v = attr.value.trim();
           if (/^on/i.test(n)) { el.removeAttribute(attr.name); return; }
           if (MATHML_TAGS.has(tag)) { return; /* MathML 语义/排版属性一律保留 */ }
-          const keepBasic = ['title','colspan','rowspan','scope','alt','width','height','loading'].includes(n);
+          const keepBasic = ['title','colspan','rowspan','scope','alt','width','height','loading','span'].includes(n);
           if (n === 'href' && tag === 'A') {
             const safe = /^(https?:|mailto:|#item-[a-zA-Z0-9_-]+$|#sec-[a-zA-Z0-9_-]+$|#attachment-[a-zA-Z0-9_-]+$)/i.test(v);
             if (!safe) el.removeAttribute(attr.name);
@@ -1990,7 +2055,7 @@ kbInitSideResizers();
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement && node.parentElement.closest('script,style,mark,button,a.kb-fav')) return NodeFilter.FILTER_REJECT;
+        if (node.parentElement && node.parentElement.closest('script,style,mark,button,a.kb-fav,math')) return NodeFilter.FILTER_REJECT;
         re.lastIndex = 0;
         return re.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       }
@@ -2037,7 +2102,7 @@ kbInitSideResizers();
     const lvBox = document.getElementById('kbLevelFilters');
     if (lvBox) lvBox.innerHTML = kbLevelList().map(x => {
       const k = x.key; const c = kbLevelConfig(k); const on = kbState.levels.has(k);
-      return `<button type="button" class="chip" data-kb-level="${kbEsc(k)}" aria-pressed="${on}" style="${on ? `border-color:${c.color};color:${c.color}` : ''}">${kbEsc(c.name)}</button>`;
+      return `<button type="button" class="chip" data-kb-level="${kbEsc(k)}" aria-pressed="${on}" style="${on ? `background:${kbSoftTint(c.color, .14)};color:${c.color};border-color:transparent` : ''}">${kbEsc(c.name)}</button>`;
     }).join('');
     document.querySelectorAll('[data-kb-days]').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.kbDays) === kbState.updatedDays)));
     const fav = document.getElementById('kbFavoritesOnly'); if (fav) fav.checked = kbState.favoritesOnly;
@@ -2108,6 +2173,16 @@ kbInitSideResizers();
     kbRenderFilters();
     kbSyncTocActive();
   }
+  /* 图名 / 表名：形如「图3-1 xxx」「表3-1 xxx」的独立短段落自动居中 */
+  function kbMarkCaptions(root){
+    if (!root) return;
+    root.querySelectorAll('p').forEach(p => {
+      if (p.classList.contains('kb-caption') || p.querySelector('img,table,math,.kb-math')) return;
+      const t = (p.textContent || '').replace(/\u00a0/g, ' ').trim();
+      if (!t || t.length > 48) return;
+      if (/^[图表]\s*\d+\s*[-–—－]\s*\d+\s*[\u4e00-\u9fffA-Za-z0-9（(【“"「]/.test(t) && !/[。；;]$/.test(t)) p.classList.add('kb-caption');
+    });
+  }
   function renderDoc() {
     const body = document.getElementById('docBody');
     if (!body) return;
@@ -2141,7 +2216,7 @@ kbInitSideResizers();
         card.className = 'card card-depth-' + depth; card.id = 'item-' + it.id; card.dataset.itemId = it.id; card.dataset.chapterId = ch.id;
         const level = kbNormalizeLevel(it.level), favorite = kbFavorites.has(String(it.id));
         card.dataset.level = level;
-        if (level !== 'normal') card.style.setProperty('--lvl-bar', kbLevelConfig(level).color);
+        if (level !== 'normal') card.style.setProperty('--lvl-color', kbLevelConfig(level).color);
         const updateDate = kbFormatDate(it.updatedAt);
         const content = kbSanitizeHTML(it.content || '');
         const tags = (it.tags || []).map(t => `<button type="button" class="tag ${kbState.tags.has(String(t)) ? 'active' : ''}" data-kb-tag="${kbEsc(t)}" aria-pressed="${kbState.tags.has(String(t))}" title="按标签筛选：${kbEsc(t)}">${kbEsc(t)}</button>`).join('');
@@ -2159,6 +2234,8 @@ kbInitSideResizers();
           <div class="card-body">${content}</div>
           ${(it.tags || []).length ? `<div class="kb-tags">${tags}</div>` : ''}`;
         sec.appendChild(card);
+        const cardBodyEl = card.querySelector('.card-body');
+        if (cardBodyEl) kbMarkCaptions(cardBodyEl);
         if (window.kbHydrateAttachments) window.kbHydrateAttachments(card);
         if (window.kbRenderFormulas) window.kbRenderFormulas(card);
         if (terms.length) kbHighlight(card, terms);
@@ -2352,6 +2429,97 @@ kbInitSideResizers();
     const fav = document.getElementById('kbFavoritesOnly');
     if (fav) fav.addEventListener('change', () => { kbState.favoritesOnly = fav.checked; renderDoc(); kbUpdateURL(); });
     const reset = document.getElementById('kbResetFilters'); if (reset) reset.addEventListener('click', kbReset);
+    /* ===== 正文图片灯箱：双击图片放大 ===== */
+    const kbLb = { box: null, img: null, stage: null, pct: null, scale: 1, tx: 0, ty: 0, fit: 1, open: false, drag: null, moved: false };
+    function kbLbApply(){
+      if (!kbLb.img) return;
+      kbLb.img.style.transform = `translate(${kbLb.tx}px, ${kbLb.ty}px) scale(${kbLb.scale})`;
+      if (kbLb.pct) kbLb.pct.textContent = Math.round(kbLb.scale * 100) + '%';
+    }
+    function kbLbFit(){
+      if (!kbLb.img) return;
+      const nw = kbLb.img.naturalWidth || 1, nh = kbLb.img.naturalHeight || 1;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      kbLb.fit = Math.min((vw * 0.92) / nw, (vh * 0.84) / nh, 1.6);
+      kbLb.scale = kbLb.fit; kbLb.tx = 0; kbLb.ty = 0; kbLbApply();
+    }
+    function kbLbZoom(factor, cx, cy){
+      const next = Math.max(0.05, Math.min(10, kbLb.scale * factor));
+      if (next === kbLb.scale) return;
+      const ratio = next / kbLb.scale;
+      const ax = (cx == null ? window.innerWidth / 2 : cx) - window.innerWidth / 2;
+      const ay = (cy == null ? window.innerHeight / 2 : cy) - window.innerHeight / 2;
+      kbLb.tx = ax - (ax - kbLb.tx) * ratio; kbLb.ty = ay - (ay - kbLb.ty) * ratio;
+      kbLb.scale = next; kbLbApply();
+    }
+    function kbLbOpen(src, alt){
+      let box = document.getElementById('kbLightbox');
+      if (!box) {
+        box = document.createElement('div'); box.id = 'kbLightbox'; box.className = 'kb-lightbox';
+        box.innerHTML = '<div class="kb-lb-stage" data-lb="stage"><img class="kb-lb-img" alt="" draggable="false"></div>' +
+          '<div class="kb-lb-hint">滚轮缩放 · 拖动平移 · 双击复原 · Esc 关闭</div>' +
+          '<button type="button" class="kb-lb-close" data-lb="close" title="关闭（Esc）">×</button>' +
+          '<div class="kb-lb-tools"><button type="button" data-lb="out" title="缩小">−</button><span class="kb-lb-pct">100%</span><button type="button" data-lb="in" title="放大">+</button><button type="button" data-lb="fit" title="适应窗口">适应</button><button type="button" data-lb="one" title="原始大小 100%">1:1</button></div>';
+        document.body.appendChild(box);
+        kbLb.box = box; kbLb.img = box.querySelector('.kb-lb-img'); kbLb.stage = box.querySelector('.kb-lb-stage'); kbLb.pct = box.querySelector('.kb-lb-pct');
+        box.addEventListener('wheel', ev => { if (!kbLb.open) return; ev.preventDefault(); kbLbZoom(ev.deltaY < 0 ? 1.18 : 1 / 1.18, ev.clientX, ev.clientY); }, { passive: false });
+        box.addEventListener('click', ev => {
+          const b = ev.target.closest('[data-lb]'); if (!b) return;
+          const act = b.dataset.lb;
+          if (act === 'close') kbLbClose();
+          else if (act === 'in') kbLbZoom(1.25);
+          else if (act === 'out') kbLbZoom(1 / 1.25);
+          else if (act === 'fit') kbLbFit();
+          else if (act === 'one') { kbLb.scale = 1; kbLb.tx = 0; kbLb.ty = 0; kbLbApply(); }
+          else if (act === 'stage') { if (ev.target === kbLb.stage && !kbLb.moved) kbLbClose(); kbLb.moved = false; }
+        });
+        box.addEventListener('dblclick', ev => { if (ev.target === kbLb.img || ev.target === kbLb.stage) kbLbFit(); });
+        box.addEventListener('mousedown', ev => {
+          if (ev.target !== kbLb.img && ev.target !== kbLb.stage) return;
+          ev.preventDefault();
+          kbLb.drag = { x: ev.clientX, y: ev.clientY, tx: kbLb.tx, ty: kbLb.ty }; kbLb.moved = false;
+          kbLb.stage.classList.add('dragging');
+        });
+        window.addEventListener('mousemove', ev => {
+          if (!kbLb.drag) return;
+          const dx = ev.clientX - kbLb.drag.x, dy = ev.clientY - kbLb.drag.y;
+          if (Math.abs(dx) + Math.abs(dy) > 3) kbLb.moved = true;
+          kbLb.tx = kbLb.drag.tx + dx; kbLb.ty = kbLb.drag.ty + dy; kbLbApply();
+        });
+        window.addEventListener('mouseup', () => { kbLb.drag = null; if (kbLb.stage) kbLb.stage.classList.remove('dragging'); });
+        let pinch = null;
+        box.addEventListener('touchstart', ev => {
+          if (ev.touches.length === 1) { kbLb.drag = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, tx: kbLb.tx, ty: kbLb.ty }; kbLb.moved = false; }
+          else if (ev.touches.length === 2) { const dx = ev.touches[0].clientX - ev.touches[1].clientX, dy = ev.touches[0].clientY - ev.touches[1].clientY; pinch = { d: Math.hypot(dx, dy) || 1, s: kbLb.scale }; kbLb.drag = null; }
+        }, { passive: true });
+        box.addEventListener('touchmove', ev => {
+          if (ev.touches.length === 1 && kbLb.drag) { ev.preventDefault(); const dx = ev.touches[0].clientX - kbLb.drag.x, dy = ev.touches[0].clientY - kbLb.drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) kbLb.moved = true; kbLb.tx = kbLb.drag.tx + dx; kbLb.ty = kbLb.drag.ty + dy; kbLbApply(); }
+          else if (ev.touches.length === 2 && pinch) { ev.preventDefault(); const dx = ev.touches[0].clientX - ev.touches[1].clientX, dy = ev.touches[0].clientY - ev.touches[1].clientY; const d = Math.hypot(dx, dy) || 1; kbLb.scale = Math.max(0.05, Math.min(10, pinch.s * (d / pinch.d))); kbLbApply(); }
+        }, { passive: false });
+        box.addEventListener('touchend', ev => { if (!ev.touches || ev.touches.length < 1) { kbLb.drag = null; pinch = null; } }, { passive: true });
+        document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && kbLb.open) { ev.stopPropagation(); kbLbClose(); } }, true);
+      }
+      kbLb.img.onload = () => kbLbFit();
+      kbLb.img.src = src; kbLb.img.alt = alt || '';
+      kbLb.box.classList.add('active'); kbLb.open = true;
+      document.body.style.overflow = 'hidden';
+      if (kbLb.img.complete && kbLb.img.naturalWidth) kbLbFit();
+    }
+    function kbLbClose(){
+      if (!kbLb.box || !kbLb.open) return;
+      kbLb.box.classList.remove('active'); kbLb.open = false; kbLb.drag = null;
+      if (kbLb.stage) kbLb.stage.classList.remove('dragging');
+      document.body.style.overflow = '';
+    }
+    window.kbLbOpen = kbLbOpen; window.kbLbClose = kbLbClose;
+    document.getElementById('docBody').addEventListener('dblclick', ev => {
+      const img = ev.target.closest ? ev.target.closest('.card-body img') : null;
+      if (!img || img.closest('.kb-rich-editor') || img.hasAttribute('data-kb-attachment-image')) return;
+      const src = img.currentSrc || img.getAttribute('src') || ''; if (!src) return;
+      ev.preventDefault();
+      try { window.getSelection().removeAllRanges(); } catch (_) {}
+      kbLbOpen(src, img.getAttribute('alt') || '');
+    });
     document.getElementById('docBody').addEventListener('click', ev => {
       const attachment = ev.target.closest('[data-kb-attachment]');
       if (attachment) { ev.preventDefault(); ev.stopPropagation(); if (window.kbOpenAttachment) window.kbOpenAttachment(attachment.dataset.kbAttachment); return; }
@@ -2537,6 +2705,7 @@ kbInitSideResizers();
   window.kbGotoItem = kbGotoItem;
   window.kbUpdateURL = kbUpdateURL;
   window.kbRenderFilters = kbRenderFilters;
+  window.kbMarkCaptions = kbMarkCaptions;
   window.kbNormalizeLevel = kbNormalizeLevel;
   window.kbLevelConfig = kbLevelConfig;
   window.kbLevelList = kbLevelList;
@@ -2989,7 +3158,7 @@ kbInitSideResizers();
   window.kbEdFontFamily=function(v, latinOnly){
     if(!v) return;
     if(latinOnly){ kbEdWrapWesternOnly(v); }
-    else { kbEdApplyStyle('font-family:'+v); }
+    else { kbEdApplyStyle('font-family:"Times New Roman", '+v); }
   };
   window.kbEdFontSize=function(v){ if(v) kbEdApplyStyle('font-size:'+v); };
   const KB_HILITE_COLORS = ['#d94848','#ed7d31','#ffd966','#70ad47','#4472c4','#203864','#7030a0','#f4b6c2','#c00000','#833c00','#7f6000','#00b0f0','#ffffff','#bfbfbf','#595959','#000000'];
@@ -3131,16 +3300,33 @@ kbInitSideResizers();
     if(!raw.trim()){ toastMsg('请先输入公式内容'); return; }
     if(t==='mathml'){
       if(!/<math[\s>]/i.test(raw)){ toastMsg('MathML 需以 <math> 标签开头'); return; }
-      kbEdInsertHTML('<p>'+raw+'</p>');
+      kbEdInsertHTML('<p class="kb-formula-p">'+raw+'</p>');
     } else {
       const tex=kbStripTexDelim(raw);
       const block=/\n/.test(tex) || /^(\$\$|\\\[)/.test(raw.trim());
       const cls='kb-math'+(block?' kb-formula-block':'');
-      kbEdInsertHTML('<p><span class="'+cls+'" data-latex="'+kbEsc(tex)+'">'+kbEsc(tex)+'</span></p>');
+      kbEdInsertHTML('<p'+(block?' class="kb-formula-p"':'')+'><span class="'+cls+'" data-latex="'+kbEsc(tex)+'">'+kbEsc(tex)+'</span></p>');
     }
     kbFmCancel();
   };
-  window.kbEdAlign=function(cmd){ kbEdFocus(); document.execCommand('styleWithCSS',false,true); document.execCommand(cmd,false,null); };
+  window.kbEdAlign=function(cmd){
+    kbEdFocus();
+    const map={justifyLeft:'left',justifyCenter:'center',justifyRight:'right'};
+    const val=map[cmd];
+    const root=kbEdRoot();
+    if(root && val){
+      /* 公式段（MathML / LaTeX 块）优先直接改段落对齐，避免光标点在公式内部时 execCommand 失效 */
+      const sel=window.getSelection();
+      if(sel && sel.rangeCount){
+        const range=sel.getRangeAt(0);
+        const fps=[...root.querySelectorAll('.kb-formula-p')].filter(p=>{
+          try{ return p.contains(range.startContainer) && p.contains(range.endContainer); }catch(_){ return false; }
+        });
+        if(fps.length){ fps.forEach(p=>{ p.style.textAlign=val; }); return; }
+      }
+    }
+    document.execCommand('styleWithCSS',false,true); document.execCommand(cmd,false,null);
+  };
   window.kbEdLineHeight=function(v){
     const root=kbEdRoot(); if(!root||!v) return; root.focus();
     const sel=window.getSelection(); if(!sel.rangeCount) return;
@@ -3277,7 +3463,8 @@ kbInitSideResizers();
     const edgeBlank=function(el){ return el && el.tagName==='P' && !el.textContent.trim() && !el.querySelector('img,table,span.kb-math'); };
     while(edgeBlank(root.firstElementChild)) root.firstElementChild.remove();
     while(edgeBlank(root.lastElementChild)) root.lastElementChild.remove();
-    toastMsg('已自动排版：表格自适应、图片居中、多余空行已清理');
+    if(window.kbMarkCaptions) window.kbMarkCaptions(root);
+    toastMsg('已自动排版：表格自适应、图片居中、图表名居中、多余空行已清理');
   };
 
   /* ===== 鼠标拖拽调整表格列宽 / 行高（拖动单元格右/下边框） ===== */
