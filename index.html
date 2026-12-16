@@ -242,7 +242,7 @@ html.dark .kb-dist-legend .lg-n { --dot: #5b6474; }
   align-self: center;
 }
 
-/* 条目：纸面内的分行；重要/注意用整卡浅色底表达（不再使用左侧高亮条） */
+/* 条目：纸面内的分行；重要/注意/参考用整卡浅色底表达（不再使用左侧高亮条） */
 .card {
   background: transparent; border: 0; border-top: 1px solid var(--hairline);
   border-radius: 0; padding: 19px 22px 17px; margin: 0;
@@ -251,13 +251,12 @@ html.dark .kb-dist-legend .lg-n { --dot: #5b6474; }
 }
 .card:hover { background: var(--surface-2); }
 .card:first-of-type { border-top: 0; }
-.card[data-level="important"], .card[data-level="warning"] {
-  background: color-mix(in srgb, var(--lvl-color, var(--red)) 7%, var(--bg));
+.card[data-level]:not([data-level="normal"]) {
+  background: color-mix(in srgb, var(--lvl-color, var(--red)) 8%, var(--bg));
 }
-.card[data-level="important"]:hover { background: color-mix(in srgb, var(--lvl-color, var(--red)) 10%, var(--bg)); }
-.card[data-level="warning"]:hover { background: color-mix(in srgb, var(--lvl-color, var(--yellow)) 10%, var(--bg)); }
-html.dark .card[data-level="important"], html.dark .card[data-level="warning"] { background: color-mix(in srgb, var(--lvl-color, var(--red)) 14%, var(--bg)); }
-html.dark .card[data-level="important"]:hover, html.dark .card[data-level="warning"]:hover { background: color-mix(in srgb, var(--lvl-color, var(--red)) 18%, var(--bg)); }
+.card[data-level]:not([data-level="normal"]):hover { background: color-mix(in srgb, var(--lvl-color, var(--red)) 12%, var(--bg)); }
+html.dark .card[data-level]:not([data-level="normal"]) { background: color-mix(in srgb, var(--lvl-color, var(--red)) 18%, var(--bg)); }
+html.dark .card[data-level]:not([data-level="normal"]):hover { background: color-mix(in srgb, var(--lvl-color, var(--red)) 24%, var(--bg)); }
 .card-depth-2 { padding-left: 46px; }
 .card-depth-3 { padding-left: 70px; }
 @media (max-width:768px){
@@ -270,12 +269,13 @@ html.dark .card[data-level="important"]:hover, html.dark .card[data-level="warni
 }
 .card .card-title .kb-item-num { font-size: 12.5px; color: var(--t3); min-width: 0; margin-right: 2px; font-variant-numeric: tabular-nums; }
 .badge {
-  font-size: 12px; padding: 0; background: none !important; border: 0; font-weight: 500;
+  font-size: 12px; line-height: 1.5; padding: 1px 6px; border-radius: 5px; border: 0; font-weight: 500;
   white-space: nowrap; align-self: center; display: inline-flex; align-items: center; gap: 5px;
 }
-.badge::before { content: ""; width: 6px; height: 6px; background: currentColor; flex: none; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .badge.important { color: var(--red); }
 .badge.warning { color: var(--yellow); }
+.badge.reference { color: #2f6fb0; }
 .badge.normal { color: var(--t3); }
 .card .card-body { font-size: 15.5px; line-height: 1.78; color: var(--t2); }
 .card .card-body p, .card .card-body ul, .card .card-body ol,
@@ -778,6 +778,7 @@ html.dark .kb-fav.active { color:var(--yellow); }
           <button type="button" class="chip" data-kb-level="important" aria-pressed="false">重要</button>
           <button type="button" class="chip" data-kb-level="warning" aria-pressed="false">注意</button>
           <button type="button" class="chip" data-kb-level="normal" aria-pressed="false">普通</button>
+          <button type="button" class="chip" data-kb-level="reference" aria-pressed="false">参考</button>
         </div>
       </div>
       <div class="kb-filter-group">
@@ -1830,8 +1831,9 @@ kbInitSideResizers();
   let kbLastQuery = '';
   const DEFAULT_LEVEL_LIST = [
     { key: 'important', name: '重要', color: '#d94848', soft: '#fdecea' },
-    { key: 'warning',   name: '注意', color: '#b8860b', soft: '#fff6e0' },
-    { key: 'normal',    name: '普通', color: '#6b7280', soft: '#f1f2f4' }
+    { key: 'warning',   name: '注意', color: '#b8860b', soft: '#fff4d2' },
+    { key: 'normal',    name: '普通', color: '#6b7280', soft: '#f1f2f4' },
+    { key: 'reference', name: '参考', color: '#2f6fb0', soft: '#e4f0fb' }
   ];
   function kbSafeColor(v, fallback){
     v = String(v || '').trim();
@@ -1841,6 +1843,7 @@ kbInitSideResizers();
   }
   function kbLevelList(){
     if (!Array.isArray(appData.levels)) appData.levels = [];
+    if (!appData.levels.length) appData.levels = DEFAULT_LEVEL_LIST.map(x => ({ key: x.key, name: x.name, color: x.color, soft: x.soft }));
     if (!appData.levels.some(x => x && x.key === 'normal')) {
       const d = DEFAULT_LEVEL_LIST.find(x => x.key === 'normal');
       appData.levels.push({ key: d.key, name: d.name, color: d.color, soft: d.soft });
@@ -2216,7 +2219,7 @@ kbInitSideResizers();
         card.className = 'card card-depth-' + depth; card.id = 'item-' + it.id; card.dataset.itemId = it.id; card.dataset.chapterId = ch.id;
         const level = kbNormalizeLevel(it.level), favorite = kbFavorites.has(String(it.id));
         card.dataset.level = level;
-        if (level !== 'normal') card.style.setProperty('--lvl-color', kbLevelConfig(level).color);
+        if (level !== 'normal') { const lvCfg = kbLevelConfig(level); card.style.setProperty('--lvl-color', lvCfg.color); card.style.setProperty('--lvl-soft', lvCfg.soft); }
         const updateDate = kbFormatDate(it.updatedAt);
         const content = kbSanitizeHTML(it.content || '');
         const tags = (it.tags || []).map(t => `<button type="button" class="tag ${kbState.tags.has(String(t)) ? 'active' : ''}" data-kb-tag="${kbEsc(t)}" aria-pressed="${kbState.tags.has(String(t))}" title="按标签筛选：${kbEsc(t)}">${kbEsc(t)}</button>`).join('');
@@ -2245,19 +2248,20 @@ kbInitSideResizers();
     const stat = document.getElementById('docStat');
     if (stat) {
       const allItems = appData.chapters.reduce((acc, c) => acc.concat(c.items || []), []);
-      const tagSet = new Set(), lvCount = { important: 0, warning: 0, normal: 0 };
+      const tagSet = new Set(), lvCount = {};
       allItems.forEach(it => {
         (it.tags || []).forEach(t => tagSet.add(String(t)));
         const k = kbNormalizeLevel(it.level);
         lvCount[k] = (lvCount[k] || 0) + 1;
       });
       const favCount = allItems.filter(it => kbFavorites.has(String(it.id))).length;
-      const lvTotal = lvCount.important + lvCount.warning + lvCount.normal;
+      const lvList = kbLevelList().map(x => { const c = kbLevelConfig(x.key); return { key: c.key, name: c.name, color: c.color, n: lvCount[c.key] || 0 }; });
+      const lvTotal = lvList.reduce((a, x) => a + x.n, 0);
       const seg = (n, color) => n > 0 ? `<i style="width:${(n / Math.max(lvTotal, 1) * 100).toFixed(2)}%;background:${color}"></i>` : '';
       const dist = lvTotal ? `<div class="kb-dist">
           <span class="kb-dist-cap">重要程度</span>
-          <div class="kb-dist-bar" role="img" aria-label="重要 ${lvCount.important} 条，注意 ${lvCount.warning} 条，普通 ${lvCount.normal} 条">${seg(lvCount.important, 'var(--red)')}${seg(lvCount.warning, 'var(--yellow)')}${seg(lvCount.normal, '#94a3b8')}</div>
-          <div class="kb-dist-legend"><span class="lg-i">重要 <b>${lvCount.important}</b></span><span class="lg-w">注意 <b>${lvCount.warning}</b></span><span class="lg-n">普通 <b>${lvCount.normal}</b></span></div>
+          <div class="kb-dist-bar" role="img" aria-label="${lvList.map(x => `${kbEsc(x.name)} ${x.n} 条`).join('，')}">${lvList.map(x => seg(x.n, x.color)).join('')}</div>
+          <div class="kb-dist-legend">${lvList.map(x => `<span style="--dot:${x.color}">${kbEsc(x.name)} <b>${x.n}</b></span>`).join('')}</div>
           ${visibleCount !== totalItems ? `<span class="kb-shown">当前显示 ${visibleCount} 条</span>` : ''}
         </div>` : '';
       stat.innerHTML = `<div class="doc-meta">
@@ -2329,7 +2333,7 @@ kbInitSideResizers();
       const p = new URLSearchParams(location.search);
       searchQ = p.get('q') || '';
       const cid = p.get('ch'); curChId = appData.chapters.some(ch => ch.id === cid) ? cid : null;
-      kbState.levels = new Set((p.get('level') || '').split(',').filter(v => ['important','warning','normal'].includes(v)));
+      kbState.levels = new Set((p.get('level') || '').split(',').filter(v => kbLevelList().some(x => x && x.key === v)));
       const allTags = new Set(appData.chapters.flatMap(ch => (ch.items || []).flatMap(it => it.tags || [])));
       kbState.tags = new Set((p.get('tag') || '').split(',').filter(v => allTags.has(v)));
       const days = Number(p.get('updated')); kbState.updatedDays = days === 7 || days === 30 ? days : 0;
@@ -2662,7 +2666,9 @@ kbInitSideResizers();
       const name = (nameEl && nameEl.value.trim()) || '未命名';
       const col = (colorEl && colorEl.value) || '#6b7280';
       const colOk = /^#[0-9a-fA-F]{3,8}$/.test(String(col));
-      newLevels.push({ key, name: name.slice(0, 12), color: colOk ? col : '#6b7280', soft: '#f1f2f4' });
+      const prev = (appData.levels || []).find(x => x && x.key === key);
+      const prevSoft = prev && /^#[0-9a-fA-F]{3,8}$/.test(String(prev.soft || '')) ? prev.soft : '';
+      newLevels.push({ key, name: name.slice(0, 12), color: colOk ? col : '#6b7280', soft: prevSoft || kbSoftTint(colOk ? col : '#6b7280', .12) });
     });
     if (!newLevels.some(x => x.key === 'normal')) newLevels.push({ key: 'normal', name: '普通', color: '#6b7280', soft: '#f1f2f4' });
     appData.levels = newLevels;
@@ -2775,7 +2781,7 @@ kbInitSideResizers();
   const DB_VERSION = 1;
   let dbPromise = null;
   const URL_OBJECTS = new Set();
-  const LEVEL_TEXT = {important:'重要', warning:'注意', normal:'普通'};
+  const LEVEL_TEXT = {important:'重要', warning:'注意', normal:'普通', reference:'参考'};
   const levelText = k => { try { return window.kbLevelName ? window.kbLevelName(k) : (LEVEL_TEXT[k] || k); } catch (_) { return LEVEL_TEXT[k] || k; } };
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
