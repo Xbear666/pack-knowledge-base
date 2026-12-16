@@ -1024,7 +1024,7 @@ function loadCloudConfig() {
   } catch(e) {}
 }
 function saveCloudConfig() {
-  localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+  try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig)); } catch(e) {}
 }
 function initCloud() {
   if (!cloudConfig.url || !cloudConfig.anonKey) { cloudReady = false; return false; }
@@ -1040,7 +1040,7 @@ function _cloudHeaders() {
   };
 }
 function _cloudBase() { return cloudConfig.url.replace(/\/+$/, ''); }
-const CLOUD_TIMEOUT = 12000;
+const CLOUD_TIMEOUT = 45000;
 async function _cloudFetch(url, options) {
   const ctl = new AbortController();
   const timer = setTimeout(function(){ ctl.abort(); }, CLOUD_TIMEOUT);
@@ -1067,6 +1067,17 @@ async function pullFromCloud() {
     if (!Array.isArray(rows) || rows.length === 0 || !rows[0].data) return null;
     return rows[0].data;
   } catch(e) { console.warn('云端解析失败', e); return null; }
+}
+
+// 轻量冲突检测：只取云端 updatedAt，避免每次保存前都下载 5 MB 全文
+async function pullCloudUpdatedAt() {
+  if (!cloudReady) return null;
+  const r = await _cloudFetch(_cloudBase() + '/rest/v1/knowledge_base?select=data-%3E%3EupdatedAt&id=eq.1', { headers: _cloudHeaders() });
+  if (!r.ok) return null;
+  try {
+    const rows = JSON.parse(r.body);
+    return (Array.isArray(rows) && rows[0]) ? String(rows[0].updatedAt || '') : null;
+  } catch(e) { return null; }
 }
 
 // 刷新结果弹窗（复用全局模态框）
@@ -1128,7 +1139,8 @@ async function refreshFromCloud() {
   if (shouldPull) {
     appData = cloudData;
     if (typeof kbMigrateData === 'function') kbMigrateData();
-    try { save(); } catch (e) {}
+    kbBaseCloudTs = _kbTs(cloudData.updatedAt);
+    tryLocalSave(true);
     renderNav(); renderDoc();
     openCloudMsg('刷新成功', '已从云端加载最新内容。');
   } else {
@@ -1137,12 +1149,19 @@ async function refreshFromCloud() {
 }
 async function pushToCloud(data) {
   if (!cloudReady) return { ok: false, reason: 'disabled', status: 0 };
-  const r = await _cloudFetch(_cloudBase() + '/rest/v1/knowledge_base', {
-    method: 'POST',
-    headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, _cloudHeaders()),
-    body: JSON.stringify([{ id: 1, data: data }])
-  });
-  if (!r.ok) console.warn('云端保存失败', r.reason, r.status, r.body);
+  const payload = JSON.stringify([{ id: 1, data: data }]);
+  let r;
+  // 5.5 MB 左右的整库 upsert 在弱网/服务端繁忙时容易超时或 5xx：幂等操作自动重试一次
+  for (let attempt = 0; attempt < 2; attempt++) {
+    r = await _cloudFetch(_cloudBase() + '/rest/v1/knowledge_base', {
+      method: 'POST',
+      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, _cloudHeaders()),
+      body: payload
+    });
+    if (r.ok) return r;
+    if (!(r.reason === 'network' || r.status >= 500)) break;
+  }
+  console.warn('云端保存失败', r.reason, r.status, r.body);
   return r;
 }
 
@@ -1158,7 +1177,7 @@ function load() {
       appData = JSON.parse(JSON.stringify(window.__KB_EMBEDDED_DATA__));
       try { save(); } catch (_) {}
     } else {
-      appData = sampleData(); save();
+      appData = sampleData(); tryLocalSave(true);
     }
   } catch(e) { appData = sampleData(); }
   // 启动后从云端拉取最新内容：云端有效即采用并落盘，作为下次打开的基准；拉取失败则保留本地缓存（上次同步界面）。
@@ -1166,8 +1185,9 @@ function load() {
     pullFromCloud().then(cloudData => {
       if (cloudData && Array.isArray(cloudData.chapters)) {
         appData = cloudData;
+        kbBaseCloudTs = _kbTs(cloudData.updatedAt);
         if (typeof kbMigrateData === 'function') kbMigrateData();
-        try { save(); } catch(e) {}
+        tryLocalSave(true);
         renderNav(); renderDoc();
         toast('已从云端同步最新内容');
       }
@@ -1176,6 +1196,19 @@ function load() {
 }
 function _kbTs(v) { const d = new Date(v || 0); return Number.isNaN(d.getTime()) ? 0 : d.getTime(); }
 function save() { localStorage.setItem(KEY, JSON.stringify(appData)); }
+// 本地缓存（localStorage 单源约 500 万字符）在正文与图片增多后可能写不下。
+// 写不下时清掉过期缓存并继续走云端保存，绝不因本地缓存失败阻断上云。
+let kbLocalCacheFull = false;
+function tryLocalSave(silent) {
+  try { save(); kbLocalCacheFull = false; return true; }
+  catch (e) {
+    try { localStorage.removeItem(KEY); } catch (_) {}
+    const first = !kbLocalCacheFull;
+    kbLocalCacheFull = true;
+    if (!silent && first) toast('本地缓存已满，已跳过本地缓存');
+    return false;
+  }
+}
 function markDirty() {
   hasUnsavedChanges = true;
   const btn = document.getElementById('btnSaveChanges');
@@ -1185,35 +1218,49 @@ let kbBaseCloudTs = 0;
 let kbConflictCloud = null;
 async function saveChanges() {
   appData.updatedAt = new Date().toISOString();
-  save();
-  hasUnsavedChanges = false;
   const btn = document.getElementById('btnSaveChanges');
+  const localOk = tryLocalSave(true);
   if (!cloudReady) {
+    hasUnsavedChanges = false;
+    if (!localOk) { toast('本地缓存已满，无法写入本机浏览器'); return; }
     if (btn) { btn.style.opacity = '0.6'; btn.textContent = '已保存'; }
     toast('修改已保存（本地）');
     return;
   }
-  let cloudData = null;
-  try { cloudData = await pullFromCloud(); } catch(e) { cloudData = null; }
-  const cloudT = (cloudData && Array.isArray(cloudData.chapters)) ? _kbTs(cloudData.updatedAt) : 0;
+  if (btn) { btn.disabled = true; btn.style.opacity = '1'; btn.textContent = '同步中...'; }
+  // 冲突检测：只查云端 updatedAt；确比本机基准新时再拉全文弹窗
+  let cloudT = 0;
+  try {
+    const ts = await pullCloudUpdatedAt();
+    if (ts !== null) cloudT = _kbTs(ts);
+  } catch(e) { cloudT = 0; }
   if (cloudT && kbBaseCloudTs && cloudT > kbBaseCloudTs) {
-    kbShowConflictDialog(cloudData);
-    return;
+    let cloudData = null;
+    try { cloudData = await pullFromCloud(); } catch(e) { cloudData = null; }
+    if (cloudData && Array.isArray(cloudData.chapters)) {
+      if (btn) { btn.disabled = false; btn.textContent = '● 保存修改'; }
+      kbShowConflictDialog(cloudData);
+      return;
+    }
   }
-  if (btn) btn.textContent = '同步中...';
   const res = await pushToCloud(appData);
+  if (btn) btn.disabled = false;
   if (res.ok) {
     kbBaseCloudTs = _kbTs(appData.updatedAt);
+    hasUnsavedChanges = false;
     try { localStorage.setItem('h5_kb_last_synced', new Date().toISOString()); } catch(e){}
     var t = new Date();
     var hm = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
-    if (btn) { btn.textContent = '已保存并同步 ' + hm; setTimeout(() => btn.textContent = '已保存', 2000); }
+    if (btn) { btn.style.opacity = '0.6'; btn.textContent = '已保存并同步 ' + hm; setTimeout(() => { if (!hasUnsavedChanges && btn) btn.textContent = '已保存'; }, 2000); }
+    toast('已保存并同步到云端');
   } else {
-    if (btn) btn.textContent = '本地已存，云端失败';
+    hasUnsavedChanges = true;
+    if (btn) btn.textContent = '● 保存修改（云端失败，点此重试）';
     var msg;
-    if (res.reason === 'network') msg = '云端连接失败：当前网络无法访问 Supabase（请检查网络或代理）';
+    if (res.reason === 'network') msg = '云端连接失败或超时：请检查网络后重试（修改仍保留在当前页面）';
     else if (res.status === 401 || res.status === 403) msg = '云端鉴权失败：Key 或读写权限不对';
     else if (res.status === 404) msg = (res.body && /PGRST125|Invalid path/i.test(res.body)) ? '云端地址路径无效：Project URL 带了多余路径，请检查云同步地址' : '云端数据表不存在';
+    else if (res.status === 413) msg = '云端保存失败：内容体积超过服务端限制（HTTP 413）';
     else msg = '云端保存失败（HTTP ' + res.status + '）';
     toast(msg);
   }
@@ -1236,19 +1283,24 @@ async function kbConflictOverwrite() {
   const res = await pushToCloud(appData);
   if (res.ok) {
     kbBaseCloudTs = _kbTs(appData.updatedAt);
+    hasUnsavedChanges = false;
     try { localStorage.setItem('h5_kb_last_synced', new Date().toISOString()); } catch(e){}
-    if (btn) { btn.style.opacity = '0.6'; btn.textContent = '已保存'; }
+    if (btn) { btn.disabled = false; btn.style.opacity = '0.6'; btn.textContent = '已保存'; }
     toast('已覆盖云端');
   } else {
-    if (btn) btn.textContent = '本地已存，云端失败';
-    toast('云端保存失败，请稍后重试');
+    hasUnsavedChanges = true;
+    if (btn) { btn.disabled = false; btn.textContent = '● 保存修改（云端失败，点此重试）'; }
+    toast('云端保存失败，请检查网络后重试');
   }
 }
 function kbConflictPullCloud() {
   appData = kbConflictCloud;
   if (typeof kbMigrateData === 'function') kbMigrateData();
-  try { save(); } catch(e) {}
+  tryLocalSave(true);
   kbBaseCloudTs = _kbTs(appData.updatedAt);
+  hasUnsavedChanges = false;
+  const btn = document.getElementById('btnSaveChanges');
+  if (btn) { btn.disabled = false; btn.style.opacity = '0.6'; btn.textContent = '已保存'; }
   closeModal();
   if (typeof renderAdminChs === 'function') renderAdminChs();
   if (typeof renderAdminItems === 'function') renderAdminItems();
@@ -1263,7 +1315,7 @@ function kbConflictCancel() {
 
 function genId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 1800); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window.__kbToastTimer); window.__kbToastTimer = setTimeout(()=>t.classList.remove('show'), Math.max(1800, Math.min(5000, 1200 + String(m||'').length * 70))); }
 
 // ===== 侧边栏渲染 =====
 function renderNav() {
@@ -1738,7 +1790,7 @@ function importData(ev) {
     try {
       const d = JSON.parse(e.target.result);
       if (!d.chapters) throw 0;
-      appData = d; kbMigrateData(); appData.updatedAt = new Date().toISOString(); save(); curChId = null;
+      appData = d; kbMigrateData(); appData.updatedAt = new Date().toISOString(); tryLocalSave(true); curChId = null;
       renderAdminChs(); renderAdminItems(); renderNav(); renderDoc();
       toast('导入成功');
     } catch(_) { toast('导入失败：格式不正确'); }
@@ -1976,8 +2028,8 @@ kbInitSideResizers();
     try { localStorage.setItem(KEY, JSON.stringify(appData)); } catch (e) { /* 浏览器禁用本地存储时仍允许临时浏览 */ }
   }
   function kbSave() {
-    try { appData.updatedAt = new Date().toISOString(); save(); }
-    catch (e) { toast('保存失败：浏览器可能禁止本地存储，请先导出备份'); }
+    appData.updatedAt = new Date().toISOString();
+    tryLocalSave(true);
   }
   function kbLoadFavorites() {
     try {
@@ -3707,8 +3759,8 @@ kbInitSideResizers();
     }
     if(String(iid)==='-1')ch.items.push({id:genId(),title,content,tags,level,depth,parentId,attachments,createdAt:now,updatedAt});
     else { const it=ch.items.find(i=>String(i.id)===String(iid)); if(it){it.title=title;it.content=content;it.tags=tags;it.level=level;it.depth=depth;it.parentId=parentId;it.attachments=attachments;it.updatedAt=updatedAt;} }
-    try{appData.updatedAt=new Date().toISOString();save();}catch(e){toastMsg('保存失败：浏览器本地存储空间可能不足，请先导出数据');}
-    closeModal(); renderAdminItems(); renderAdminChs(); renderNav(); renderDoc(); toastMsg('条目已保存');
+    appData.updatedAt=new Date().toISOString(); tryLocalSave(true); markDirty();
+    closeModal(); renderAdminItems(); renderAdminChs(); renderNav(); renderDoc(); toastMsg('条目已保存，记得点右上角「保存修改」同步云端');
   };
 
   function fileContentHtml(meta, text, ext){
@@ -3746,7 +3798,8 @@ kbInitSideResizers();
           imported.push(f.name);
         }catch(ex){failed.push(f.name+'（'+(ex.message||'保存失败')+'）');}
       }
-      appData.updatedAt=new Date().toISOString(); save(); renderAdminChs(); renderAdminItems(); renderNav(); renderDoc();
+      appData.updatedAt=new Date().toISOString(); tryLocalSave(true); renderAdminChs(); renderAdminItems(); renderNav(); renderDoc();
+      if(imported.length) markDirty();
       if(imported.length)toastMsg('已导入 '+imported.length+' 个文件：'+imported.slice(0,3).join('、')+(imported.length>3?' 等':'')+(failed.length?'；失败 '+failed.length+' 个':''));
       if(failed.length)console.warn('未导入的文件：',failed);
       if(!imported.length && failed.length)toastMsg('导入失败：'+failed.slice(0,2).join('；'));
@@ -3780,7 +3833,7 @@ kbInitSideResizers();
         appData=incoming; appData.updatedAt=new Date().toISOString(); if(!Array.isArray(appData.attachmentsMeta))appData.attachmentsMeta=[]; if(window.kbMigrateData)window.kbMigrateData();
         for(const [id,a] of Object.entries(attachments)){if(a&&a.dataUrl){const blob=dataURLToBlob(a.dataUrl);await putAttachment(id,blob,{name:a.name,type:a.type,size:a.size});}}
         if(typeof kbMigrateData==='function'){} /* Migration in the main reader will run at load; normalize common fields here. */
-        save(); curChId=null; openChId=null; searchQ=''; const inp=document.getElementById('searchInput');if(inp)inp.value='';
+        tryLocalSave(true); curChId=null; openChId=null; searchQ=''; const inp=document.getElementById('searchInput');if(inp)inp.value='';
         if(window.kbState){window.kbState.levels.clear();window.kbState.tags.clear();window.kbState.updatedDays=0;window.kbState.favoritesOnly=false;}
         renderAdminChs();renderAdminItems();renderNav();renderDoc();toastMsg('知识库导入成功'+(Object.keys(attachments).length?'（附件已恢复）':''));
       }catch(e){toastMsg('导入失败：'+(e.message||'请选择有效的知识库 JSON 文件'));}
