@@ -605,16 +605,28 @@ html.dark .kb-hit { background:rgba(251,191,36,.28); color:inherit; }
 .chip:hover { color:var(--t1); border-color:#c3c7cd; }
 html.dark .chip:hover { border-color:#4a4f56; }
 .chip[aria-pressed="true"] { background:var(--brand-soft); border-color:var(--brand); color:var(--brand-ink); font-weight:500; }
-.kb-filter-panel .chip { padding:3px 9px; }
+.kb-filter-panel .chip { padding:6px 11px; font-size:12.5px; min-height:30px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; background:var(--surface); border-color:var(--divider); }
+.kb-filter-panel .chip:hover { border-color:var(--brand); background:var(--brand-soft); color:var(--brand-ink); }
+.kb-filter-panel .chip[aria-pressed="true"] { box-shadow:inset 0 0 0 1px var(--brand); font-weight:600; }
+.kb-chip-dot { width:9px; height:9px; border-radius:50%; flex:none; background:var(--t3); display:inline-block; }
+.kb-chip-ico { font-size:12px; line-height:1; flex:none; opacity:.85; }
+.kb-chip-n { font-size:11px; opacity:.6; font-variant-numeric:tabular-nums; }
 .toggle { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--t2); padding:2px 4px; cursor:pointer; }
 .toggle input { width:14px; height:14px; accent-color:var(--brand); cursor:pointer; }
 .reset {
-  margin:2px 0 0; padding:5px 12px; border:1px solid var(--divider); border-radius:5px;
-  font-size:12px; color:var(--t2); transition:all .16s;
+  margin:2px 0 0; padding:7px 14px; border:1px solid var(--divider); border-radius:8px;
+  font-size:12.5px; color:var(--t2); transition:all .16s; width:100%; text-align:center;
 }
-.reset:hover { color:var(--brand); border-color:var(--brand); }
-.kb-filter-summary { margin-top:12px; padding:0 4px; color:var(--t2); font-size:11.5px; line-height:1.6; overflow-wrap:anywhere; }
-.kb-filter-hint { margin-top:8px; padding:0 4px; font-size:11px; color:var(--t3); line-height:1.65; }
+.reset:hover { color:var(--brand); border-color:var(--brand); background:var(--brand-soft); }
+.kb-filter-summary { margin-top:12px; padding:6px 8px; border-radius:6px; background:var(--bg-soft); color:var(--t2); font-size:11.5px; line-height:1.6; overflow-wrap:anywhere; }
+.kb-filter-hint { margin-top:8px; padding:7px 8px; border-radius:6px; background:var(--bg-soft); font-size:11.5px; color:var(--t3); line-height:1.7; }
+.kb-filter-hint b { color:var(--t2); font-weight:600; }
+.chapter-row .ch-filter-tag { flex:none; font-size:10.5px; line-height:1.4; padding:1px 6px; border-radius:4px; background:var(--brand-soft); color:var(--brand-ink); font-weight:500; }
+.chapter-row.filtered { background:var(--brand-soft); color:var(--brand-ink); }
+.chapter-row.filtered .ch-num { color:var(--brand-ink); }
+.chapter-row .fold-arrow { transition:transform .18s, background .16s; border-radius:4px; }
+.chapter-row:hover .fold-arrow { background:var(--bg-mute); color:var(--t1); }
+.chapter-row.active:not(.filtered) { box-shadow:none; }
 .kb-ed-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
 .kb-ed-toolbar .btn-sm { min-height:30px; }
 .kb-ed-img-ops { display:inline-flex; gap:4px; align-items:center; padding:2px; border:1px solid var(--divider); border-radius:8px; background:var(--bg-soft); }
@@ -630,6 +642,12 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 .kb-rich-editor p { margin:0 0 8px; }
 .kb-rich-editor img { max-width:100%; height:auto; border-radius:6px; margin:4px 6px; display:inline-block; vertical-align:middle; }
 .kb-rich-editor img.kb-ed-sel { outline:2px solid var(--brand); outline-offset:1px; }
+.kb-rich-editor td.kb-ed-cell-sel, .kb-rich-editor th.kb-ed-cell-sel { background-color:color-mix(in srgb, var(--brand) 15%, var(--bg)) !important; box-shadow:inset 0 0 0 2px var(--brand); }
+.kb-rich-editor.kb-cell-select-mode td, .kb-rich-editor.kb-cell-select-mode th { cursor:cell; -webkit-user-select:none; user-select:none; }
+.kb-ed-tbl-ops .kb-ed-btn-on { background:var(--brand) !important; color:#fff !important; border-color:var(--brand) !important; }
+.kb-ed-tbl-ops .kb-ed-sep { width:1px; height:20px; background:var(--divider); margin:0 2px; flex:none; }
+.kb-ed-tbl-ops .kb-ed-count { font-size:11.5px; color:var(--brand-ink); font-weight:600; white-space:nowrap; }
+.kb-ed-toolbar input.kb-ed-num.kb-ed-num-sm { width:64px; }
 .card-body img { max-width:100%; height:auto; border-radius:6px; margin:4px 6px; display:inline-block; vertical-align:middle; }
 .kb-ed-toolbar select.kb-ed-select { height:30px; width:auto; border:1px solid var(--divider); border-radius:6px; background:var(--bg-soft); color:var(--t1); font-size:12px; padding:0 8px; }
 .kb-ed-toolbar select.kb-ed-select[title="字体"] { min-width:76px; }
@@ -775,29 +793,27 @@ html.dark .kb-fav.active { color:var(--yellow); }
       <div class="kb-filter-group">
         <div class="kb-filter-title">重要程度 <small>可多选</small></div>
         <div class="chips" id="kbLevelFilters">
-          <button type="button" class="chip" data-kb-level="important" aria-pressed="false">重要</button>
-          <button type="button" class="chip" data-kb-level="warning" aria-pressed="false">注意</button>
-          <button type="button" class="chip" data-kb-level="normal" aria-pressed="false">普通</button>
-          <button type="button" class="chip" data-kb-level="reference" aria-pressed="false">参考</button>
+          <button type="button" class="chip" data-kb-level="important" aria-pressed="false"><span class="kb-chip-dot" style="background:#d94848"></span>重要</button>
+          <button type="button" class="chip" data-kb-level="warning" aria-pressed="false"><span class="kb-chip-dot" style="background:#b8860b"></span>注意</button>
+          <button type="button" class="chip" data-kb-level="normal" aria-pressed="false"><span class="kb-chip-dot" style="background:#6b7280"></span>普通</button>
+          <button type="button" class="chip" data-kb-level="reference" aria-pressed="false"><span class="kb-chip-dot" style="background:#2f6fb0"></span>参考</button>
         </div>
       </div>
       <div class="kb-filter-group">
-        <div class="kb-filter-title">最近更新 <small>以本机记录为准</small></div>
+        <div class="kb-filter-title">最近更新 / 我的收藏 <small>可组合</small></div>
         <div class="chips" id="kbUpdateFilters">
-          <button type="button" class="chip" data-kb-days="7" aria-pressed="false">7 天内</button>
-          <button type="button" class="chip" data-kb-days="30" aria-pressed="false">30 天内</button>
+          <button type="button" class="chip" data-kb-days="7" aria-pressed="false"><span class="kb-chip-ico">◷</span>7 天内</button>
+          <button type="button" class="chip" data-kb-days="30" aria-pressed="false"><span class="kb-chip-ico">◷</span>30 天内</button>
+          <button type="button" class="chip" id="kbFavChip" aria-pressed="false"><span class="kb-chip-ico">★</span>我的收藏<span class="kb-chip-n"></span></button>
         </div>
       </div>
       <div class="kb-filter-group">
         <div class="kb-filter-title">标签 <small>同组多选为“或”</small></div>
-        <div class="chips" id="kbTagFilters"><button type="button" class="chip" data-kb-tag="安全" aria-pressed="false" title="1 条">安全 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="采购" aria-pressed="false" title="1 条">采购 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="产品" aria-pressed="false" title="1 条">产品 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="储能" aria-pressed="false" title="1 条">储能 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="高压" aria-pressed="false" title="1 条">高压 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="工具" aria-pressed="false" title="1 条">工具 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="流程" aria-pressed="false" title="1 条">流程 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="入门" aria-pressed="false" title="1 条">入门 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="系统" aria-pressed="false" title="1 条">系统 <span style="opacity:.55;font-size:11px">1</span></button><button type="button" class="chip" data-kb-tag="组织" aria-pressed="false" title="1 条">组织 <span style="opacity:.55;font-size:11px">1</span></button></div>
-      </div>
-      <div class="kb-filter-group">
-        <label class="toggle"><input type="checkbox" id="kbFavoritesOnly"> 只看我的收藏</label>
+        <div class="chips" id="kbTagFilters"></div>
       </div>
       <button type="button" class="reset" id="kbResetFilters">清空筛选</button>
-      <div class="kb-filter-summary" id="kbFilterSummary" aria-live="polite">筛选中：常用操作流程（1 条）</div>
-      <p class="kb-filter-hint">不同筛选组之间为“且”；搜索支持标题、正文、章节名和标签。点条目右侧的 ☆ 可以收藏。</p>
+      <div class="kb-filter-summary" id="kbFilterSummary" aria-live="polite">显示全部条目</div>
+      <p class="kb-filter-hint" id="kbFilterHint">默认筛选<b>全部章节</b>；单击章节可展开/收起目录，<b>双击章节</b>只查看该章内容（再次双击或点「全部章节」恢复）。不同筛选组之间为“且”；点条目右侧的 ☆ 可收藏，再次打开页面会自动恢复上次的收藏筛选。</p>
     </div>
 
     <div class="side-ai">
@@ -1140,8 +1156,10 @@ async function refreshFromCloud() {
     appData = cloudData;
     if (typeof kbMigrateData === 'function') kbMigrateData();
     kbBaseCloudTs = _kbTs(cloudData.updatedAt);
+    if (typeof kbRefreshFavorites === 'function') kbRefreshFavorites();
     tryLocalSave(true);
     renderNav(); renderDoc();
+    if (typeof kbAfterCloudPull === 'function') kbAfterCloudPull();
     openCloudMsg('刷新成功', '已从云端加载最新内容。');
   } else {
     openCloudMsg('已是最新', '云端版本不新于本机当前内容，无需更新。');
@@ -1187,8 +1205,10 @@ function load() {
         appData = cloudData;
         kbBaseCloudTs = _kbTs(cloudData.updatedAt);
         if (typeof kbMigrateData === 'function') kbMigrateData();
+        if (typeof kbRefreshFavorites === 'function') kbRefreshFavorites();
         tryLocalSave(true);
         renderNav(); renderDoc();
+        if (typeof kbAfterCloudPull === 'function') kbAfterCloudPull();
         toast('已从云端同步最新内容');
       }
     });
@@ -1876,7 +1896,10 @@ kbInitSideResizers();
 (function () {
   'use strict';
   const FAVORITES_KEY = 'h5_kb_favorites_v1';
-  const kbState = { levels: new Set(), tags: new Set(), updatedDays: 0, favoritesOnly: false };
+  const FAVORITES_KEY_V2 = 'h5_kb_favorites_v2';
+  const LAST_VIEW_KEY = 'h5_kb_last_view_v1';
+  const kbState = { levels: new Set(), tags: new Set(), updatedDays: 0, favoritesOnly: false, lastFavItem: null };
+  const kbOpenChs = new Set();
   let kbFavorites = new Set();
   let kbAllVisibleItems = [];
   let kbScrollQueued = false;
@@ -1961,6 +1984,8 @@ kbInitSideResizers();
       else if (prop === 'border-width' && ['TABLE','TD','TH'].includes(tag) && /^(?:\d+(?:\.\d+)?(?:px|em)|var\(--kb-bw\))$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === 'border-collapse' && tag === 'TABLE' && /^(collapse|separate)$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === 'table-layout' && tag === 'TABLE' && /^(auto|fixed)$/.test(val)) { out.push(prop + ':' + val); }
+      else if ((prop === 'margin-left' || prop === 'margin-right') && tag === 'TABLE' && /^(auto|\d+(?:\.\d+)?(px|%))$/.test(val)) { out.push(prop + ':' + val); }
+      else if ((prop === 'margin-top' || prop === 'margin-bottom') && tag === 'TABLE' && /^\d+(?:\.\d+)?(px|em)$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === '--kb-bw' && tag === 'TABLE' && /^\d+(?:\.\d+)?(?:px|em)$/.test(val)) { out.push(prop + ':' + val); }
       /* 段落左右缩进：用于让公式等段落在页面内任意摆放 */
       else if ((prop === 'margin-left' || prop === 'margin-right') && tag === 'P' && /^\d+(?:\.\d+)?(px|%)$/.test(val)) { out.push(prop + ':' + val); }
@@ -2031,15 +2056,44 @@ kbInitSideResizers();
     appData.updatedAt = new Date().toISOString();
     tryLocalSave(true);
   }
-  function kbLoadFavorites() {
+  function kbReadFavRecord() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
-      kbFavorites = new Set(Array.isArray(parsed) ? parsed.map(String) : []);
-    } catch (_) { kbFavorites = new Set(); }
+      const v2 = JSON.parse(localStorage.getItem(FAVORITES_KEY_V2) || 'null');
+      if (v2 && Array.isArray(v2.ids)) return { ids: v2.ids.map(String), ts: Number(v2.ts) || 0 };
+    } catch (_) {}
+    try {
+      const v1 = JSON.parse(localStorage.getItem(FAVORITES_KEY) || 'null');
+      if (Array.isArray(v1)) return { ids: v1.map(String), ts: 0 };
+    } catch (_) {}
+    return null;
   }
-  function kbStoreFavorites() {
-    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...kbFavorites])); }
-    catch (_) { toast('收藏未能保存：浏览器可能禁止本地存储'); }
+  function kbLoadFavorites() {
+    const local = kbReadFavRecord();
+    const cloudIds = (appData && Array.isArray(appData.favorites)) ? appData.favorites.map(String) : null;
+    const cloudTs = Number(appData && appData.favoritesTs) || 0;
+    let ids = [], ts = 0;
+    if (local && (!cloudIds || (local.ts || 0) >= cloudTs)) { ids = local.ids; ts = Math.max(local.ts || 0, cloudTs); }
+    else if (cloudIds) { ids = cloudIds; ts = cloudTs; }
+    kbFavorites = new Set(ids.map(String));
+    if (!ts) ts = Date.now();
+    try { localStorage.setItem(FAVORITES_KEY_V2, JSON.stringify({ ids: [...kbFavorites], ts: ts })); } catch (_) {}
+  }
+  function kbStoreFavorites(ts) {
+    ts = ts || Date.now();
+    try { localStorage.setItem(FAVORITES_KEY_V2, JSON.stringify({ ids: [...kbFavorites], ts: ts })); } catch (_) {}
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...kbFavorites])); } catch (_) {}
+    if (appData && typeof appData === 'object') {
+      appData.favorites = [...kbFavorites]; appData.favoritesTs = ts;
+      try { if (typeof tryLocalSave === 'function') tryLocalSave(true); } catch (_) {}
+    }
+  }
+  function kbReadLastView() {
+    try { const v = JSON.parse(localStorage.getItem(LAST_VIEW_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; }
+  }
+  function kbWriteLastView(patch) {
+    const v = Object.assign(kbReadLastView(), patch || {});
+    try { localStorage.setItem(LAST_VIEW_KEY, JSON.stringify(v)); } catch (_) {}
+    return v;
   }
   function kbSanitizeHTML(html) {
     const parser = new DOMParser();
@@ -2153,14 +2207,20 @@ kbInitSideResizers();
     const counts = new Map();
     appData.chapters.forEach(ch => (ch.items || []).forEach(it => (it.tags || []).forEach(t => counts.set(String(t), (counts.get(String(t)) || 0) + 1))));
     const tags = [...counts.keys()].sort((a,b) => a.localeCompare(b, 'zh-CN'));
-    tagsBox.innerHTML = tags.length ? tags.map(tag => `<button type="button" class="chip" data-kb-tag="${kbEsc(tag)}" aria-pressed="${kbState.tags.has(tag)}" title="${counts.get(tag)} 条">${kbEsc(tag)} <span style="opacity:.55;font-size:11px">${counts.get(tag)}</span></button>`).join('') : '<span class="kb-filter-hint">暂无标签，可在后台编辑条目添加。</span>';
+    tagsBox.innerHTML = tags.length ? tags.map(tag => `<button type="button" class="chip" data-kb-tag="${kbEsc(tag)}" aria-pressed="${kbState.tags.has(tag)}" title="${counts.get(tag)} 条">${kbEsc(tag)}<span class="kb-chip-n">${counts.get(tag)}</span></button>`).join('') : '<span class="kb-filter-hint">暂无标签，可在后台编辑条目添加。</span>';
     const lvBox = document.getElementById('kbLevelFilters');
     if (lvBox) lvBox.innerHTML = kbLevelList().map(x => {
       const k = x.key; const c = kbLevelConfig(k); const on = kbState.levels.has(k);
-      return `<button type="button" class="chip" data-kb-level="${kbEsc(k)}" aria-pressed="${on}" style="${on ? `background:${kbSoftTint(c.color, .14)};color:${c.color};border-color:transparent` : ''}">${kbEsc(c.name)}</button>`;
+      return `<button type="button" class="chip" data-kb-level="${kbEsc(k)}" aria-pressed="${on}" style="${on ? `background:${kbSoftTint(c.color, .14)};color:${c.color};border-color:${c.color}` : ''}"><span class="kb-chip-dot" style="background:${c.color}"></span>${kbEsc(c.name)}</button>`;
     }).join('');
     document.querySelectorAll('[data-kb-days]').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.kbDays) === kbState.updatedDays)));
-    const fav = document.getElementById('kbFavoritesOnly'); if (fav) fav.checked = kbState.favoritesOnly;
+    const favChip = document.getElementById('kbFavChip');
+    if (favChip) {
+      favChip.setAttribute('aria-pressed', String(kbState.favoritesOnly));
+      favChip.title = '只看我的收藏（共 ' + kbFavorites.size + ' 条）';
+      const n = favChip.querySelector('.kb-chip-n');
+      if (n) n.textContent = kbFavorites.size || '';
+    }
   }
   function kbBuildTree(items){
     const list = (items||[]).map(it => { let d = Number(it.depth); if (d !== 2 && d !== 3) d = 1; it.depth = d; return { node: it, children: [] }; });
@@ -2193,19 +2253,26 @@ kbInitSideResizers();
     if (!box) return;
     box.innerHTML = '';
     const total = kbTotalCount();
+    if (!kbOpenChs.size && appData.chapters.length) {
+      const first = appData.chapters.find(c => c.id === (window.kbReadingChId || curChId)) || appData.chapters[0];
+      if (first) kbOpenChs.add(first.id);
+    }
     const all = document.createElement('button');
     all.type = 'button'; all.className = 'chapter-row all' + (!curChId ? ' active' : '');
-    all.innerHTML = `<span class="ch-title">全部章节</span><span class="ch-count">${total}</span>`;
+    all.title = '显示全部章节';
+    all.innerHTML = `<span class="ch-title">全部章节${curChId ? '' : '<span class="ch-filter-tag" style="margin-left:6px">当前</span>'}</span><span class="ch-count">${total}</span>`;
     all.addEventListener('click', () => { curChId = null; openChId = null; renderNav(); renderDoc(); kbUpdateURL(); if (innerWidth <= 768) toggleSidebar(false); });
     box.appendChild(all);
     appData.chapters.forEach((ch, idx) => {
-      const isOpen = openChId === ch.id || (!openChId && (curChId === ch.id || (!curChId && window.kbReadingChId === ch.id)));
+      const isOpen = kbOpenChs.has(ch.id);
+      const isFiltered = curChId === ch.id;
       const block = document.createElement('div');
       block.className = 'chapter-block' + (isOpen ? ' open' : '');
       block.dataset.chapterBlock = ch.id;
       block.innerHTML = `
-        <button type="button" class="chapter-row ${curChId === ch.id || (!curChId && window.kbReadingChId === ch.id) ? 'active' : ''}" data-ch="${kbEsc(ch.id)}" aria-expanded="${isOpen}">
+        <button type="button" class="chapter-row ${isFiltered ? 'filtered active' : ''}" data-ch="${kbEsc(ch.id)}" aria-expanded="${isOpen}" title="单击展开/收起目录 · 双击只看本章内容">
           <span class="ch-num">${idx+1}</span><span class="ch-title">${kbEsc(ch.title)}</span>
+          ${isFiltered ? '<span class="ch-filter-tag">筛选中</span>' : ''}
           <span class="ch-count">${(ch.items || []).length}</span><span class="fold-arrow">▸</span>
         </button>
         <div class="sub-toc">
@@ -2213,12 +2280,21 @@ kbInitSideResizers();
         </div>`;
       box.appendChild(block);
       const row = block.querySelector('.chapter-row');
-      row.addEventListener('click', () => {
-        if (curChId === ch.id && openChId === ch.id) openChId = null;
-        else openChId = ch.id;
-        curChId = ch.id;
+      /* 单击：只展开/收起该章节目录（不改筛选） */
+      row.addEventListener('click', (ev) => {
+        if (ev.detail > 1) return; /* 双击的第二下不参与展开切换 */
+        if (kbOpenChs.has(ch.id)) kbOpenChs.delete(ch.id); else kbOpenChs.add(ch.id);
+        openChId = kbOpenChs.has(ch.id) ? ch.id : null;
+        const open = kbOpenChs.has(ch.id);
+        block.classList.toggle('open', open);
+        row.setAttribute('aria-expanded', String(open));
+      });
+      /* 双击：筛选只显示该章内容；再次双击恢复全部章节 */
+      row.addEventListener('dblclick', (ev) => {
+        ev.preventDefault();
+        curChId = (curChId === ch.id) ? null : ch.id;
+        kbOpenChs.add(ch.id); openChId = ch.id;
         renderNav(); renderDoc(); kbUpdateURL();
-        if (innerWidth <= 768) toggleSidebar(false);
       });
       block.querySelectorAll('a[data-item]').forEach(a => a.addEventListener('click', ev => {
         ev.preventDefault(); kbGotoItem(a.dataset.item, a.dataset.ch, true);
@@ -2297,6 +2373,14 @@ kbInitSideResizers();
       });
     });
     kbAllVisibleItems = visibleItems;
+    if (kbState.favoritesOnly) {
+      const visIds = new Set(visibleItems.map(x => String(x.it.id)));
+      if (!kbState.lastFavItem || !visIds.has(String(kbState.lastFavItem))) {
+        const firstFav = visibleItems.find(x => kbFavorites.has(String(x.it.id)));
+        if (firstFav) kbState.lastFavItem = String(firstFav.it.id);
+      }
+      kbWriteLastView({ favoritesOnly: true, lastFavItem: kbState.lastFavItem || null });
+    }
     const stat = document.getElementById('docStat');
     if (stat) {
       const allItems = appData.chapters.reduce((acc, c) => acc.concat(c.items || []), []);
@@ -2352,10 +2436,6 @@ kbInitSideResizers();
     const link = [...links].find(a => a.dataset.item === id);
     if (link) {
       link.classList.add('on');
-      const block = link.closest('.chapter-block');
-      if (block && !curChId) {
-        document.querySelectorAll('#navList .chapter-block').forEach(b => b.classList.toggle('open', b === block));
-      }
     }
     const chId = active.dataset.chapterId;
     window.kbReadingChId = chId;
@@ -2374,6 +2454,7 @@ kbInitSideResizers();
     if (kbState.tags.size) p.set('tag', [...kbState.tags].join(','));
     if (kbState.updatedDays) p.set('updated', String(kbState.updatedDays));
     if (kbState.favoritesOnly) p.set('fav', '1');
+    kbWriteLastView({ favoritesOnly: !!kbState.favoritesOnly, lastFavItem: kbState.lastFavItem || null });
     const qs = p.toString();
     const hash = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))) ? location.hash : '';
     try {
@@ -2389,10 +2470,28 @@ kbInitSideResizers();
       const allTags = new Set(appData.chapters.flatMap(ch => (ch.items || []).flatMap(it => it.tags || [])));
       kbState.tags = new Set((p.get('tag') || '').split(',').filter(v => allTags.has(v)));
       const days = Number(p.get('updated')); kbState.updatedDays = days === 7 || days === 30 ? days : 0;
-      kbState.favoritesOnly = p.get('fav') === '1';
+      const favParam = p.get('fav');
+      if (favParam !== null) kbState.favoritesOnly = favParam === '1';
+      else kbState.favoritesOnly = !!kbReadLastView().favoritesOnly; /* 恢复上次打开页面时的收藏筛选 */
+      kbState.lastFavItem = kbReadLastView().lastFavItem || null;
       const input = document.getElementById('searchInput'); if (input) input.value = searchQ;
     } catch (_) {}
   }
+  function kbRestoreLastFavorites() {
+    if (!kbState.favoritesOnly) return;
+    const last = kbState.lastFavItem;
+    const allFav = appData.chapters.flatMap(ch => (ch.items || []).filter(it => kbFavorites.has(String(it.id))).map(it => String(it.id)));
+    if (!allFav.length) return;
+    const id = (last && kbFavorites.has(String(last)) && document.getElementById('item-' + last)) ? String(last) : (allFav.find(x => document.getElementById('item-' + x)) || null);
+    if (!id) return;
+    kbState.lastFavItem = id;
+    setTimeout(() => {
+      const el = document.getElementById('item-' + id);
+      if (el) { el.scrollIntoView({ block: 'start' }); el.classList.remove('highlight-target'); void el.offsetWidth; el.classList.add('highlight-target'); }
+    }, 180);
+  }
+  window.kbRefreshFavorites = function () { kbLoadFavorites(); };
+  window.kbAfterCloudPull = function () { kbLoadFavorites(); kbRestoreLastFavorites(); };
   function kbReset() {
     searchQ = '';
     const input = document.getElementById('searchInput'); if (input) input.value = '';
@@ -2412,8 +2511,9 @@ kbInitSideResizers();
     if (clearFilters !== false) {
       searchQ = ''; const input = document.getElementById('searchInput'); if (input) input.value = '';
       kbState.levels.clear(); kbState.tags.clear(); kbState.updatedDays = 0; kbState.favoritesOnly = false;
+      curChId = null;
     }
-    curChId = ch.id; openChId = ch.id; window.kbReadingChId = ch.id;
+    kbOpenChs.add(ch.id); openChId = ch.id; window.kbReadingChId = ch.id;
     renderNav(); renderDoc(); kbUpdateURL();
     const targetId = 'item-' + iid;
     const scrollToItem = (attempt) => {
@@ -2422,7 +2522,7 @@ kbInitSideResizers();
         /* If legacy filters or a malformed deep link hid the target, clear them and render again. */
         searchQ = ''; const input = document.getElementById('searchInput'); if (input) input.value = '';
         kbState.levels.clear(); kbState.tags.clear(); kbState.updatedDays = 0; kbState.favoritesOnly = false;
-        curChId = ch.id; openChId = ch.id; renderNav(); renderDoc(); kbUpdateURL();
+        curChId = null; kbOpenChs.add(ch.id); renderNav(); renderDoc(); kbUpdateURL();
         setTimeout(() => scrollToItem(1), 40); return;
       }
       if (el) {
@@ -2437,7 +2537,9 @@ kbInitSideResizers();
   function kbToggleFavorite(iid) {
     const key = String(iid);
     if (kbFavorites.has(key)) kbFavorites.delete(key); else kbFavorites.add(key);
+    if (kbFavorites.has(key)) kbState.lastFavItem = key;
     kbStoreFavorites();
+    kbWriteLastView({ favoritesOnly: !!kbState.favoritesOnly, lastFavItem: kbState.lastFavItem || null });
     renderDoc();
     if (kbState.favoritesOnly && !kbFavorites.has(key)) toast('已取消收藏，该条目已从当前结果中移除');
   }
@@ -2472,6 +2574,8 @@ kbInitSideResizers();
     });
     const update = document.getElementById('kbUpdateFilters');
     if (update) update.addEventListener('click', ev => {
+      const fb = ev.target.closest('#kbFavChip');
+      if (fb) { kbState.favoritesOnly = !kbState.favoritesOnly; renderDoc(); kbUpdateURL(); return; }
       const b = ev.target.closest('[data-kb-days]'); if (!b) return;
       const v = Number(b.dataset.kbDays); kbState.updatedDays = kbState.updatedDays === v ? 0 : v;
       renderDoc(); kbUpdateURL();
@@ -2482,8 +2586,6 @@ kbInitSideResizers();
       const v = b.dataset.kbTag; kbState.tags.has(v) ? kbState.tags.delete(v) : kbState.tags.add(v);
       renderDoc(); kbUpdateURL();
     });
-    const fav = document.getElementById('kbFavoritesOnly');
-    if (fav) fav.addEventListener('change', () => { kbState.favoritesOnly = fav.checked; renderDoc(); kbUpdateURL(); });
     const reset = document.getElementById('kbResetFilters'); if (reset) reset.addEventListener('click', kbReset);
     /* ===== 正文图片灯箱：双击图片放大 ===== */
     const kbLb = { box: null, img: null, stage: null, pct: null, scale: 1, tx: 0, ty: 0, fit: 1, open: false, drag: null, moved: false };
@@ -2756,7 +2858,7 @@ kbInitSideResizers();
     const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('目录已复制，去豆包粘贴提问吧'); } catch (_) { toast('复制失败，请手动选择目录文本'); } ta.remove(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('目录已复制，去豆包粘贴提问吧')).catch(fallback); else fallback();
   };
-  exitAdmin = function () { toggleSidebar(false); document.getElementById('adminView').classList.remove('active'); document.getElementById('readerView').classList.remove('hidden'); renderNav(); renderDoc(); };
+  exitAdmin = function () { toggleSidebar(false); document.getElementById('adminView').classList.remove('active'); document.getElementById('readerView').classList.remove('hidden'); curChId = null; renderNav(); renderDoc(); };
 
   /* 将增强状态暴露给同一离线页面中的导入、导出和附件模块。 */
   window.kbState = kbState;
@@ -2779,6 +2881,7 @@ kbInitSideResizers();
   kbWire();
   renderNav();
   renderDoc();
+  kbRestoreLastFavorites();
   if (typeof renderAdminChs === 'function') renderAdminChs();
   if (location.hash && location.hash.startsWith('#item-')) {
     const id = decodeURIComponent(location.hash.slice('#item-'.length));
@@ -3061,8 +3164,13 @@ kbInitSideResizers();
     input.value='';
   };
   window.kbEdSetImgWidth=function(w){
-    if(!kbEdSelectedImg){ toastMsg('请先点击选中一张图片'); return; }
+    if(!kbEdSelectedImg || !kbEdSelectedImg.isConnected){ toastMsg('请先点击选中一张图片'); return; }
+    if(!w) return;
+    if(w==='auto'){ kbEdSelectedImg.style.width=''; kbEdSelectedImg.style.maxWidth='100%'; kbEdSelectedImg.style.height='auto'; toastMsg('已恢复图片原始尺寸（不超过正文宽度）'); return; }
     kbEdSelectedImg.style.width=w;
+    kbEdSelectedImg.style.maxWidth='100%';
+    kbEdSelectedImg.style.height='auto';
+    toastMsg('图片宽度已设为 '+w+'（也可拖动图片右下角缩放）');
   };
   /* 图片对齐：图片按 inline-block 排在块里，对齐作用在所在块级元素上（与 WPS 一致） */
   window.kbEdImgAlign=function(a){
@@ -3401,8 +3509,12 @@ kbInitSideResizers();
     toastMsg('表格已插入，点进单元格可调列宽、行高、线宽');
   };
 
-  /* ===== 表格工具（列宽 / 行高 / 线宽 / 单元格对齐 / 增删行列） ===== */
+  /* ===== 表格工具（宽度/位置/列宽/行高/线宽/多选单元格批量修改/增删行列） ===== */
   let kbCurCell = null;
+  let kbCellSel = [];
+  let kbCellAnchor = null;
+  let kbCellSelectMode = false;
+  let kbCellDraft = null;
   function kbTblCtx(){
     const root=kbEdRoot(); if(!root) return null;
     let cell=null;
@@ -3414,17 +3526,66 @@ kbInitSideResizers();
         if(n && n.closest) cell=n.closest('td,th');
       }
     }
+    if(!cell || !root.contains(cell)){
+      const picked=kbCellSel.filter(c=>c && c.isConnected && root.contains(c));
+      if(picked.length) cell=picked[picked.length-1];
+    }
     if(!cell || !root.contains(cell)) cell=(kbCurCell && root.contains(kbCurCell)) ? kbCurCell : null;
     if(!cell) return null;
     const table=cell.closest('table');
     if(!table || !root.contains(table)) return null;
     return { cell:cell, table:table, row:cell.parentElement };
   }
+  function kbCellSelectedList(){
+    const root=kbEdRoot(); if(!root) return [];
+    let list=kbCellSel.filter(c=>c && c.isConnected && root.contains(c));
+    if(!list.length){ const ctx=kbTblCtx(); if(ctx) list=[ctx.cell]; }
+    return list;
+  }
+  function kbHighlightSel(){
+    const root=kbEdRoot(); if(!root) return;
+    root.querySelectorAll('td.kb-ed-cell-sel,th.kb-ed-cell-sel').forEach(c=>c.classList.remove('kb-ed-cell-sel'));
+    kbCellSel.forEach(c=>{ if(c && c.isConnected) c.classList.add('kb-ed-cell-sel'); });
+    const info=document.getElementById('kbTblSelInfo');
+    if(info) info.textContent = kbCellSel.length>1 ? ('已选 '+kbCellSel.length+' 格') : '';
+    const btn=document.getElementById('kbTblSelModeBtn');
+    if(btn){ btn.classList.toggle('kb-ed-btn-on', kbCellSelectMode); btn.setAttribute('aria-pressed', String(kbCellSelectMode)); }
+    root.classList.toggle('kb-cell-select-mode', kbCellSelectMode);
+  }
+  function kbSetCellSel(cells){
+    kbCellSel=[...new Set((cells||[]).filter(Boolean))];
+    kbHighlightSel();
+  }
+  function kbSelectRange(a, b){
+    if(!a || !b) return b ? [b] : [];
+    const ta=a.closest('table'), tb=b.closest('table');
+    if(!ta || ta!==tb) return [b];
+    const r1=a.parentElement.rowIndex, r2=b.parentElement.rowIndex;
+    const c1=a.cellIndex, c2=b.cellIndex;
+    const out=[];
+    [...ta.rows].forEach(r=>{
+      if(r.rowIndex<Math.min(r1,r2) || r.rowIndex>Math.max(r1,r2)) return;
+      [...r.cells].forEach(c=>{
+        if(c.cellIndex>=Math.min(c1,c2) && c.cellIndex<=Math.max(c1,c2)) out.push(c);
+      });
+    });
+    return out.length ? out : [b];
+  }
   window.kbTblSync=function(){
     const box=document.getElementById('kbTableOps'); if(!box) return;
     const ctx=kbTblCtx();
     if(ctx) kbCurCell=ctx.cell;
     box.style.display = ctx ? 'inline-flex' : 'none';
+    if(ctx){
+      const valid=kbCellSel.filter(c=>c && c.isConnected && ctx.table.contains(c));
+      kbCellSel = valid.length ? valid : (ctx.cell ? [ctx.cell] : []);
+      const tb=ctx.table, ml=(tb.style.marginLeft||'').trim(), mr=(tb.style.marginRight||'').trim();
+      const wl=document.getElementById('kbTblAlignLeft'), wc=document.getElementById('kbTblAlignCenter'), wr=document.getElementById('kbTblAlignRight');
+      if(wl) wl.classList.toggle('kb-ed-btn-on', ml==='0px' || ml==='0');
+      if(wc) wc.classList.toggle('kb-ed-btn-on', ml==='auto' && mr==='auto');
+      if(wr) wr.classList.toggle('kb-ed-btn-on', ml==='auto' && (mr==='0px' || mr==='0'));
+    }
+    kbHighlightSel();
   };
   function kbTblOrWarn(){
     const ctx=kbTblCtx();
@@ -3432,20 +3593,59 @@ kbInitSideResizers();
     kbCurCell=ctx.cell;
     return ctx;
   }
+  function kbTableEnsureWidthForAlign(tb){
+    if(!tb.style.width || tb.style.width==='100%'){
+      tb.style.width='90%';
+      return true;
+    }
+    return false;
+  }
+  window.kbTableSetWidth=function(v){
+    if(!v) return;
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    ctx.table.style.width=v;
+    if(v==='100%'){ ctx.table.style.marginLeft='0px'; ctx.table.style.marginRight='auto'; }
+    else if(!ctx.table.style.marginLeft){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='auto'; }
+    toastMsg('表格宽度：'+v);
+    window.kbTblSync();
+  };
+  window.kbTableSetWidthPx=function(v){
+    const n=parseInt(v,10); if(!n || n<120) return;
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    ctx.table.style.tableLayout='fixed';
+    ctx.table.style.width=n+'px';
+    if(!ctx.table.style.marginLeft){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='auto'; }
+    toastMsg('表格宽度：'+n+'px');
+    window.kbTblSync();
+  };
+  window.kbTableAlign=function(a){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    if(a==='center' || a==='right'){
+      if(kbTableEnsureWidthForAlign(ctx.table)) toastMsg('表格宽度已设为 90%，可继续调整');
+    }
+    if(a==='left'){ ctx.table.style.marginLeft='0px'; ctx.table.style.marginRight='auto'; }
+    else if(a==='center'){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='auto'; }
+    else if(a==='right'){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='0px'; }
+    window.kbTblSync();
+  };
   window.kbTableSetColWidth=function(v){
     const n=parseInt(v,10); if(!n || n<20) return;
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const idx=ctx.cell.cellIndex;
+    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
+    const idxs=[...new Set(cells.map(c=>c.cellIndex))];
+    if(!idxs.length) idxs.push(ctx.cell.cellIndex);
     ctx.table.style.tableLayout='fixed';
-    [...ctx.table.rows].forEach(function(r){ const c=r.cells[idx]; if(c) c.style.width=n+'px'; });
-    toastMsg('第 '+(idx+1)+' 列宽 '+n+'px');
+    idxs.forEach(idx=>{ [...ctx.table.rows].forEach(function(r){ const c=[...r.cells].find(x=>x.cellIndex===idx); if(c) c.style.width=n+'px'; }); });
+    toastMsg((idxs.length>1 ? '已设置 '+idxs.length+' 列' : '第 '+(idxs[0]+1)+' 列')+'宽 '+n+'px');
   };
   window.kbTableSetRowHeight=function(v){
     const n=parseInt(v,10); if(!n || n<16) return;
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    ctx.row.style.height=n+'px';
-    [...ctx.row.cells].forEach(function(c){ c.style.height=n+'px'; });
-    toastMsg('当前行高 '+n+'px');
+    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
+    const rows=[...new Set(cells.map(c=>c.parentElement))];
+    if(!rows.length) rows.push(ctx.row);
+    rows.forEach(function(row){ row.style.height=n+'px'; [...row.cells].forEach(c=>{ c.style.height=n+'px'; }); });
+    toastMsg('行高 '+n+'px');
   };
   window.kbTableSetBorder=function(v){
     if(!v) return;
@@ -3456,43 +3656,82 @@ kbInitSideResizers();
   };
   window.kbTableCellAlign=function(a){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    ctx.cell.style.textAlign=a;
+    const cells=kbCellSelectedList();
+    cells.forEach(c=>{ c.style.textAlign=a; });
+    toastMsg(cells.length>1 ? '已设置 '+cells.length+' 个单元格水平对齐' : '单元格对齐已修改');
   };
   window.kbTableCellVAlign=function(a){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    ctx.cell.style.verticalAlign=a;
+    const cells=kbCellSelectedList();
+    cells.forEach(c=>{ c.style.verticalAlign=a; });
+    toastMsg(cells.length>1 ? '已设置 '+cells.length+' 个单元格垂直对齐' : '单元格垂直对齐已修改');
   };
+  window.kbTableCellBg=function(color){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const cells=kbCellSelectedList();
+    cells.forEach(c=>{ if(color) c.style.backgroundColor=color; else c.style.removeProperty('background-color'); });
+    toastMsg(color ? '已填充 '+cells.length+' 个单元格' : '已清除所选单元格填充色');
+  };
+  window.kbTableToggleSelectMode=function(){
+    kbCellSelectMode=!kbCellSelectMode;
+    const root=kbEdRoot(); if(root && kbCellSelectMode) root.blur();
+    kbHighlightSel();
+    const ctx=kbTblCtx(); if(ctx && ctx.cell) kbCurCell=ctx.cell;
+    toastMsg(kbCellSelectMode ? '多选模式：在表格上按住拖动可框选多个单元格，再用上方按钮批量修改；再次点击退出' : '已退出多选模式');
+  };
+  window.kbTableSelectAllCells=function(){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    kbCellAnchor=ctx.table.querySelector('td,th');
+    kbSetCellSel([...ctx.table.querySelectorAll('td,th')]);
+    kbCurCell=kbCellAnchor;
+    toastMsg('已全选 '+kbCellSel.length+' 个单元格');
+  };
+  window.kbTableClearSel=function(){ kbSetCellSel([]); };
   window.kbTableAddRow=function(){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const row=ctx.row.cloneNode(true);
-    [...row.cells].forEach(function(c){ c.innerHTML='&nbsp;'; });
-    ctx.row.after(row);
-    toastMsg('已在下方插入一行');
+    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
+    const rows=[...new Set(cells.map(c=>c.parentElement))];
+    const refRow=rows.length ? rows[rows.length-1] : ctx.row;
+    const row=refRow.cloneNode(true);
+    [...row.cells].forEach(function(c){ c.innerHTML='&nbsp;'; c.style.backgroundColor=''; c.style.textAlign=''; c.style.verticalAlign=''; });
+    refRow.after(row);
+    kbSetCellSel([]);
+    toastMsg('已在所选行下方插入一行');
   };
   window.kbTableAddCol=function(){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const idx=ctx.cell.cellIndex;
+    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
+    const idxs=[...new Set(cells.map(c=>c.cellIndex))];
+    const idx=idxs.length ? Math.max(...idxs) : ctx.cell.cellIndex;
     [...ctx.table.rows].forEach(function(r){
-      const c=r.cells[idx]; if(!c) return;
+      const c=[...r.cells].find(x=>x.cellIndex===idx); if(!c) return;
       const nc=document.createElement(c.tagName.toLowerCase());
       nc.innerHTML='&nbsp;';
       if(c.style.width) nc.style.width=c.style.width;
       c.after(nc);
     });
-    toastMsg('已在右侧插入一列');
+    kbSetCellSel([]);
+    toastMsg('已在所选列右侧插入一列');
   };
   window.kbTableDelRow=function(){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    if(ctx.table.rows.length<=1){ ctx.table.remove(); kbCurCell=null; window.kbTblSync(); toastMsg('表格已删除'); return; }
-    ctx.row.remove(); kbCurCell=null; window.kbTblSync();
+    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
+    const rows=[...new Set(cells.map(c=>c.parentElement))];
+    if(ctx.table.rows.length-rows.length<=0){ ctx.table.remove(); kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync(); toastMsg('表格已删除'); return; }
+    rows.forEach(r=>r.remove());
+    kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync();
+    toastMsg('已删除 '+rows.length+' 行');
   };
   window.kbTableDelCol=function(){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const idx=ctx.cell.cellIndex;
-    const onlyOneCol=[...ctx.table.rows].every(function(r){ return r.cells.length<=1; });
-    if(onlyOneCol){ ctx.table.remove(); kbCurCell=null; window.kbTblSync(); toastMsg('表格已删除'); return; }
-    [...ctx.table.rows].forEach(function(r){ const c=r.cells[idx]; if(c) c.remove(); });
-    kbCurCell=null; window.kbTblSync();
+    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
+    const idxs=[...new Set(cells.map(c=>c.cellIndex))];
+    if(!idxs.length) return;
+    const maxCols=Math.max.apply(null, [...ctx.table.rows].map(r=>r.cells.length));
+    if(idxs.length>=maxCols){ ctx.table.remove(); kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync(); toastMsg('表格已删除'); return; }
+    [...ctx.table.rows].forEach(function(r){ idxs.slice().sort((a,b)=>b-a).forEach(function(idx){ const c=[...r.cells].find(x=>x.cellIndex===idx); if(c) c.remove(); }); });
+    kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync();
+    toastMsg('已删除 '+idxs.length+' 列');
   };
 
   /* ===== 一键自动排版：表格按内容自适应、图片居中、清理空行 ===== */
@@ -3500,7 +3739,7 @@ kbInitSideResizers();
     const root=kbEdRoot(); if(!root) return;
     root.querySelectorAll('table').forEach(function(tb){
       tb.style.tableLayout='auto';
-      tb.style.width='100%';
+      if(!tb.style.width) tb.style.width='100%';
       [...tb.querySelectorAll('td,th')].forEach(function(c){
         c.style.removeProperty('width');
         const imgs=c.querySelectorAll('img');
@@ -3546,33 +3785,50 @@ kbInitSideResizers();
         if(drag.mode==='col'){
           const w=Math.max(48, Math.round(drag.w0+(ev.clientX-drag.x0)));
           drag.cells.forEach(function(c){ c.style.width=w+'px'; });
+          if(drag.table && drag.totalW0) drag.table.style.width=Math.max(120, Math.round(drag.totalW0+(ev.clientX-drag.x0)))+'px';
         } else {
           const h=Math.max(24, Math.round(drag.h0+(ev.clientY-drag.y0)));
           [...drag.row.cells].forEach(function(c){ c.style.height=h+'px'; });
+          drag.row.style.height=h+'px';
         }
         return;
       }
+      if(kbCellSelectMode){ root.style.cursor=''; return; }
       const h=hit(ev);
       if(h && h.mode){ root.style.cursor = h.mode==='col' ? 'col-resize' : 'row-resize'; }
       else if(root.style.cursor){ root.style.cursor=''; }
     }, true);
     document.addEventListener('mousedown', function(ev){
+      if(kbCellSelectMode) return;
       const h=hit(ev);
       if(!h || !h.mode) return;
       const cell=h.cell, table=cell.closest('table');
       if(!table) return;
       const idx=cell.cellIndex;
+      if(h.mode==='col'){
+        // 先把每一列宽度固化为像素，避免表格宽度占满时拖一列导致其他列乱跳
+        const firstRow=[...table.rows].find(r=>r.cells.length>0);
+        const colWs=firstRow ? [...firstRow.cells].map(c=>Math.round(c.getBoundingClientRect().width)) : [];
+        if(colWs.length){
+          [...table.rows].forEach(function(row){
+            [...row.cells].forEach(function(c,i){ const ci=c.cellIndex; if(colWs[ci]) c.style.width=colWs[ci]+'px'; else if(colWs[i]) c.style.width=colWs[i]+'px'; });
+          });
+          table.style.tableLayout='fixed';
+          table.style.width=Math.round(table.getBoundingClientRect().width)+'px';
+        }
+      }
       drag={
         mode:h.mode, table:table,
-        cells:[...table.rows].map(function(row){ return row.cells[idx]; }).filter(Boolean),
+        cells:[...table.rows].map(function(row){ return [...row.cells].find(c=>c.cellIndex===idx); }).filter(Boolean),
         row:cell.parentElement,
         x0:ev.clientX, y0:ev.clientY,
-        w0:cell.getBoundingClientRect().width,
-        h0:cell.parentElement.getBoundingClientRect().height
+        w0:h.mode==='col' ? cell.getBoundingClientRect().width : 0,
+        h0:cell.parentElement.getBoundingClientRect().height,
+        totalW0:h.mode==='col' ? table.getBoundingClientRect().width : 0
       };
       if(h.mode==='col') table.style.tableLayout='fixed';
       ev.preventDefault(); ev.stopPropagation();
-      kbCurCell=cell;
+      kbCurCell=cell; kbCellAnchor=cell; kbSetCellSel([cell]);
       document.body.style.cursor = h.mode==='col' ? 'col-resize' : 'row-resize';
       document.body.classList.add('kb-dragging');
     }, true);
@@ -3582,6 +3838,74 @@ kbInitSideResizers();
       document.body.style.cursor='';
       document.body.classList.remove('kb-dragging');
       const root=kbEdRoot(); if(root) root.style.cursor='';
+    }, true);
+  })();
+
+  /* ===== 单元格多选：开启「多选单元格」后按住拖动框选矩形区域，配合按钮批量修改 ===== */
+  (function(){
+    document.addEventListener('mousedown', function(ev){
+      if(!kbCellSelectMode) return;
+      const root=kbEdRoot(); if(!root) return;
+      const cell=ev.target && ev.target.closest ? ev.target.closest('td,th') : null;
+      if(!cell || !root.contains(cell)) return;
+      ev.preventDefault(); ev.stopPropagation();
+      kbCellDraft={ start:cell, table:cell.closest('table') };
+      kbCellAnchor=cell; kbCurCell=cell;
+      kbSetCellSel([cell]);
+      if(window.kbTblSync) window.kbTblSync();
+    }, true);
+    document.addEventListener('mousemove', function(ev){
+      if(!kbCellDraft) return;
+      const el=document.elementFromPoint(ev.clientX, ev.clientY);
+      const cell=el && el.closest ? el.closest('td,th') : null;
+      if(!cell || !cell.closest('table') || cell.closest('table')!==kbCellDraft.table) return;
+      kbSetCellSel(kbSelectRange(kbCellDraft.start, cell));
+    }, true);
+    document.addEventListener('mouseup', function(){
+      if(!kbCellDraft) return;
+      kbCellDraft=null;
+      if(window.kbTblSync) window.kbTblSync();
+      if(kbCellSel.length>1) toastMsg('已选中 '+kbCellSel.length+' 个单元格，可用表格工具栏批量修改');
+    }, true);
+  })();
+
+  /* ===== 图片自定义缩放：选中图片后拖动右下角，或使用工具栏百分比 / 原始尺寸 ===== */
+  (function(){
+    let rsz=null;
+    const HIT=16;
+    function nearCorner(ev, img){
+      const r=img.getBoundingClientRect();
+      return ev.clientX >= r.right-HIT && ev.clientX <= r.right+8 && ev.clientY >= r.bottom-HIT && ev.clientY <= r.bottom+8;
+    }
+    document.addEventListener('mousemove', function(ev){
+      const root=kbEdRoot();
+      const img=kbEdSelectedImg;
+      if(!root) return;
+      if(rsz){
+        const maxW=Math.max(80, root.clientWidth-40);
+        const w=Math.max(24, Math.min(maxW, Math.round(rsz.w0+(ev.clientX-rsz.x0))));
+        rsz.img.style.width=w+'px'; rsz.img.style.maxWidth='100%'; rsz.img.style.height='auto';
+        document.body.style.cursor='nwse-resize';
+        return;
+      }
+      if(img && img.isConnected && root.contains(img)){
+        if(nearCorner(ev,img)) img.style.cursor='nwse-resize';
+        else if(img.style.cursor==='nwse-resize') img.style.cursor='';
+      }
+    }, true);
+    document.addEventListener('mousedown', function(ev){
+      const root=kbEdRoot(); const img=kbEdSelectedImg;
+      if(!root || !img || !img.isConnected || !root.contains(img)) return;
+      if(!nearCorner(ev,img)) return;
+      ev.preventDefault(); ev.stopPropagation();
+      rsz={ img:img, x0:ev.clientX, w0:img.getBoundingClientRect().width };
+      document.body.classList.add('kb-dragging'); document.body.style.cursor='nwse-resize';
+    }, true);
+    document.addEventListener('mouseup', function(){
+      if(!rsz) return;
+      const img=rsz.img; rsz=null;
+      document.body.classList.remove('kb-dragging'); document.body.style.cursor='';
+      if(img && img.isConnected){ img.style.cursor=''; toastMsg('图片大小已调整（可继续拖动或输入宽度百分比）'); }
     }, true);
   })();
 
@@ -3651,19 +3975,41 @@ kbInitSideResizers();
           <button type="button" class="btn btn-sm" onclick="kbEdClearFormat()" title="清除格式">清除格式</button>
           <button type="button" class="btn btn-sm" onclick="kbAutoLayout()" title="表格按内容自适应、图片居中、清理多余空行">自动排版</button>
           <span class="kb-ed-img-ops" id="kbEdImgOps" style="display:none;">
+            <span class="kb-ed-lab">图片</span>
             <button type="button" class="btn btn-sm" onclick="kbEdImgAlign('left')" title="图片左对齐">左</button>
             <button type="button" class="btn btn-sm" onclick="kbEdImgAlign('center')" title="图片居中">居中</button>
             <button type="button" class="btn btn-sm" onclick="kbEdImgAlign('right')" title="图片右对齐">右</button>
-            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('30%')" title="缩小到 30%，便于一行放两张">小</button>
-            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('48%')" title="半宽，一行可放两张">中</button>
-            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('75%')">大</button>
-            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('100%')">满宽</button>
+            <span class="kb-ed-sep"></span>
+            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('25%')" title="缩放到 25%">25%</button>
+            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('50%')" title="缩放到 50%">50%</button>
+            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('75%')" title="缩放到 75%">75%</button>
+            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('100%')" title="占满正文宽度">100%</button>
+            <input class="kb-ed-num kb-ed-num-sm" type="number" min="5" max="200" step="5" placeholder="宽 %" title="自定义宽度百分比（相对正文宽度）" onchange="if(this.value!==''){kbEdSetImgWidth(this.value+'%');this.value='';}">
+            <button type="button" class="btn btn-sm" onclick="kbEdSetImgWidth('auto')" title="恢复图片原始尺寸（不超过正文宽度）">原始</button>
           </span>
           <div class="kb-ed-break"></div>
           <span class="kb-ed-tbl-ops" id="kbTableOps" style="display:none;">
             <span class="kb-ed-lab">表格</span>
-            <input class="kb-ed-num" type="number" min="20" step="10" placeholder="列宽 px" title="设置光标所在列的宽度" onchange="kbTableSetColWidth(this.value); this.value='';">
-            <input class="kb-ed-num" type="number" min="16" step="4" placeholder="行高 px" title="设置光标所在行的高度" onchange="kbTableSetRowHeight(this.value); this.value='';">
+            <select class="kb-ed-select" title="表格宽度" onchange="kbTableSetWidth(this.value); this.value='';">
+              <option value="">宽度</option>
+              <option value="100%">100%</option>
+              <option value="95%">95%</option>
+              <option value="90%">90%</option>
+              <option value="85%">85%</option>
+              <option value="80%">80%</option>
+              <option value="75%">75%</option>
+              <option value="70%">70%</option>
+              <option value="60%">60%</option>
+              <option value="50%">50%</option>
+            </select>
+            <input class="kb-ed-num" type="number" min="120" step="20" placeholder="宽 px" title="自定义表格宽度（像素）" onchange="if(this.value!==''){kbTableSetWidthPx(this.value);this.value='';}">
+            <span class="kb-ed-lab">位置</span>
+            <button type="button" class="btn btn-sm" id="kbTblAlignLeft" onclick="kbTableAlign('left')" title="表格靠左对齐">左</button>
+            <button type="button" class="btn btn-sm" id="kbTblAlignCenter" onclick="kbTableAlign('center')" title="表格水平居中">居中</button>
+            <button type="button" class="btn btn-sm" id="kbTblAlignRight" onclick="kbTableAlign('right')" title="表格靠右对齐">右</button>
+            <span class="kb-ed-sep"></span>
+            <input class="kb-ed-num" type="number" min="20" step="10" placeholder="列宽 px" title="设置所选单元格所在列的宽度" onchange="kbTableSetColWidth(this.value); this.value='';">
+            <input class="kb-ed-num" type="number" min="16" step="4" placeholder="行高 px" title="设置所选单元格所在行的高度" onchange="kbTableSetRowHeight(this.value); this.value='';">
             <select class="kb-ed-select" title="线宽" onchange="kbTableSetBorder(this.value); this.value='';">
               <option value="">线宽</option>
               <option value="0.5px">0.5 px</option>
@@ -3672,15 +4018,24 @@ kbInitSideResizers();
               <option value="2px">2 px</option>
               <option value="3px">3 px</option>
             </select>
-            <span class="kb-ed-lab">对齐</span>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('left')" title="单元格内容左对齐">左</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('center')" title="单元格内容居中（单元格里的图片也会居中）">中</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('right')" title="单元格内容右对齐">右</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellVAlign('middle')" title="单元格内容垂直居中">上下居中</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableAddRow()" title="在下方插入一行">+ 行</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableAddCol()" title="在右侧插入一列">+ 列</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableDelRow()" title="删除当前行">− 行</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableDelCol()" title="删除当前列">− 列</button>
+            <span class="kb-ed-lab">单元格</span>
+            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('left')" title="所选单元格内容左对齐">左</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('center')" title="所选单元格内容水平居中">中</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('right')" title="所选单元格内容右对齐">右</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableCellVAlign('top')" title="所选单元格内容顶端对齐">顶</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableCellVAlign('middle')" title="所选单元格内容垂直居中">中</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableCellVAlign('bottom')" title="所选单元格内容底端对齐">底</button>
+            <input type="color" class="kb-ed-color" value="#eef4fa" title="所选单元格填充底色" onchange="kbTableCellBg(this.value)">
+            <button type="button" class="btn btn-sm" onclick="kbTableCellBg('')" title="清除所选单元格填充色">无底色</button>
+            <span class="kb-ed-sep"></span>
+            <button type="button" class="btn btn-sm" id="kbTblSelModeBtn" onclick="kbTableToggleSelectMode()" title="开启后拖动鼠标可框选多个单元格，批量修改">多选单元格</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableSelectAllCells()" title="选中当前表格全部单元格">全选</button>
+            <span class="kb-ed-count" id="kbTblSelInfo"></span>
+            <span class="kb-ed-sep"></span>
+            <button type="button" class="btn btn-sm" onclick="kbTableAddRow()" title="在所选行下方插入一行">+ 行</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableAddCol()" title="在所选列右侧插入一列">+ 列</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableDelRow()" title="删除所选行">− 行</button>
+            <button type="button" class="btn btn-sm" onclick="kbTableDelCol()" title="删除所选列">− 列</button>
           </span>
         </div>
         <div id="fItContent" class="kb-rich-editor" contenteditable="true">${it.content||''}</div>
@@ -3696,6 +4051,8 @@ kbInitSideResizers();
       <div class="modal-btns"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveItem('${esc(iid)}')">保存</button></div>`;
     document.getElementById('modalMask').classList.add('active');
     const edRoot = document.getElementById('fItContent');
+    kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; kbCellDraft=null; kbCellSelectMode=false; kbEdSelectedImg=null;
+    const imgOpsInit=document.getElementById('kbEdImgOps'); if(imgOpsInit) imgOpsInit.style.display='none';
     if (edRoot) {
       edRoot.addEventListener('keydown', ev => {
         /* 仅 Enter 产生段落换行；Shift/Ctrl/Alt+Enter 不插入软换行 <br>，统一按段落处理 */
@@ -3711,6 +4068,21 @@ kbInitSideResizers();
         if (kbEdSelectedImg) kbEdSelectedImg.classList.add('kb-ed-sel');
         const ops = document.getElementById('kbEdImgOps');
         if (ops) ops.style.display = kbEdSelectedImg ? 'inline-flex' : 'none';
+        if (!kbCellSelectMode) {
+          const cell = ev.target.closest ? ev.target.closest('td,th') : null;
+          if (cell && edRoot.contains(cell)) {
+            const base = kbCellAnchor;
+            if (ev.shiftKey && base && base.isConnected && base.closest('table') === cell.closest('table')) {
+              kbSetCellSel(kbSelectRange(base, cell));
+            } else {
+              kbCellAnchor = cell;
+              kbSetCellSel([cell]);
+            }
+            kbCurCell = cell;
+          } else {
+            kbSetCellSel([]);
+          }
+        }
         window.kbTblSync();
       });
       ['keyup','mouseup','input','focus'].forEach(t => edRoot.addEventListener(t, () => window.kbTblSync()));
