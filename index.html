@@ -3820,6 +3820,36 @@ kbInitSideResizers();
     }
     return false;
   }
+  /* 读取表格当前渲染出的各列宽度（像素），供列宽调整/拖拽前固化所有列 */
+  function kbTableColWidths(tb){
+    if(!tb || !tb.rows || !tb.rows.length) return [];
+    let best=null;
+    [...tb.rows].forEach(function(r){
+      const cs=[...r.cells]; if(!cs.length) return;
+      if(cs.some(function(c){ return c.colSpan>1; })) return;
+      if(!best || cs.length>best.length) best=cs;
+    });
+    if(!best) best=[...tb.rows[0].cells];
+    return best.map(function(c){ return Math.max(20, Math.round(c.getBoundingClientRect().width)); });
+  }
+  /* 应用各列宽度：用像素 colgroup 替代原有百分比列宽，表格总宽=各列之和，未调整的列保持原宽 */
+  function kbTableApplyColWidths(tb, widths){
+    if(!tb || !widths || !widths.length) return;
+    [...tb.children].forEach(function(ch){ if(ch.tagName==='COLGROUP') ch.remove(); });
+    const cg=document.createElement('colgroup');
+    widths.forEach(function(w){ const col=document.createElement('col'); if(w>0) col.style.width=w+'px'; cg.appendChild(col); });
+    tb.insertBefore(cg, tb.firstChild);
+    tb.style.tableLayout='fixed';
+    [...tb.rows].forEach(function(r){
+      [...r.cells].forEach(function(c){
+        if(c.colSpan>1){ c.style.removeProperty('width'); return; }
+        const idx=c.cellIndex;
+        if(idx>=0 && idx<widths.length) c.style.width=widths[idx]+'px';
+      });
+    });
+    const total=widths.reduce(function(a,b){ return a+(Number(b)||0); },0);
+    if(total>0) tb.style.width=total+'px';
+  }
   window.kbTableSetWidth=function(v){
     if(!v) return;
     const ctx=kbTblOrWarn(); if(!ctx) return;
@@ -3854,8 +3884,10 @@ kbInitSideResizers();
     const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
     const idxs=[...new Set(cells.map(c=>c.cellIndex))];
     if(!idxs.length) idxs.push(ctx.cell.cellIndex);
-    ctx.table.style.tableLayout='fixed';
-    idxs.forEach(idx=>{ [...ctx.table.rows].forEach(function(r){ const c=[...r.cells].find(x=>x.cellIndex===idx); if(c) c.style.width=n+'px'; }); });
+    const widths=kbTableColWidths(ctx.table);
+    if(!widths.length){ toastMsg('未能读取表格列宽，请先在单元格内点击'); return; }
+    idxs.forEach(function(idx){ if(idx>=0 && idx<widths.length) widths[idx]=n; });
+    kbTableApplyColWidths(ctx.table, widths);
     toastMsg((idxs.length>1 ? '已设置 '+idxs.length+' 列' : '第 '+(idxs[0]+1)+' 列')+'宽 '+n+'px');
   };
   window.kbTableSetRowHeight=function(v){
@@ -3960,6 +3992,9 @@ kbInitSideResizers();
     root.querySelectorAll('table').forEach(function(tb){
       tb.style.tableLayout='auto';
       if(!tb.style.width) tb.style.width='100%';
+      [...tb.children].forEach(function(ch){
+        if(ch.tagName==='COLGROUP') [...ch.children].forEach(function(col){ col.removeAttribute('style'); });
+      });
       [...tb.querySelectorAll('td,th')].forEach(function(c){
         c.style.removeProperty('width');
         const imgs=c.querySelectorAll('img');
@@ -4004,8 +4039,15 @@ kbInitSideResizers();
       if(drag){
         if(drag.mode==='col'){
           const w=Math.max(48, Math.round(drag.w0+(ev.clientX-drag.x0)));
-          drag.cells.forEach(function(c){ c.style.width=w+'px'; });
-          if(drag.table && drag.totalW0) drag.table.style.width=Math.max(120, Math.round(drag.totalW0+(ev.clientX-drag.x0)))+'px';
+          if(drag.colWidths && drag.colWidths.length>drag.idx){
+            const ws=drag.colWidths.slice(); ws[drag.idx]=w;
+            const cg=[...drag.table.children].find(function(ch){ return ch.tagName==='COLGROUP'; });
+            const colEl=cg ? cg.children[drag.idx] : null;
+            if(colEl) colEl.style.width=w+'px';
+            drag.cells.forEach(function(c){ c.style.width=w+'px'; });
+            /* 总宽 = 各列像素宽度之和：只随当前列增减，其余列保持原宽不缩放 */
+            drag.table.style.width=ws.reduce(function(a,b){ return a+b; },0)+'px';
+          }
         } else {
           const h=Math.max(24, Math.round(drag.h0+(ev.clientY-drag.y0)));
           [...drag.row.cells].forEach(function(c){ c.style.height=h+'px'; });
@@ -4025,26 +4067,19 @@ kbInitSideResizers();
       const cell=h.cell, table=cell.closest('table');
       if(!table) return;
       const idx=cell.cellIndex;
+      let colWidths=null;
       if(h.mode==='col'){
-        // 先把每一列宽度固化为像素，避免表格宽度占满时拖一列导致其他列乱跳
-        const firstRow=[...table.rows].find(r=>r.cells.length>0);
-        const colWs=firstRow ? [...firstRow.cells].map(c=>Math.round(c.getBoundingClientRect().width)) : [];
-        if(colWs.length){
-          [...table.rows].forEach(function(row){
-            [...row.cells].forEach(function(c,i){ const ci=c.cellIndex; if(colWs[ci]) c.style.width=colWs[ci]+'px'; else if(colWs[i]) c.style.width=colWs[i]+'px'; });
-          });
-          table.style.tableLayout='fixed';
-          table.style.width=Math.round(table.getBoundingClientRect().width)+'px';
-        }
+        /* 先把所有列固化为像素并写入 colgroup，替换原有百分比列宽，防止拖一列时其余列按比例跟着变 */
+        colWidths=kbTableColWidths(table);
+        if(colWidths.length) kbTableApplyColWidths(table, colWidths);
       }
       drag={
-        mode:h.mode, table:table,
+        mode:h.mode, table:table, idx:idx, colWidths:colWidths,
         cells:[...table.rows].map(function(row){ return [...row.cells].find(c=>c.cellIndex===idx); }).filter(Boolean),
         row:cell.parentElement,
         x0:ev.clientX, y0:ev.clientY,
-        w0:h.mode==='col' ? cell.getBoundingClientRect().width : 0,
-        h0:cell.parentElement.getBoundingClientRect().height,
-        totalW0:h.mode==='col' ? table.getBoundingClientRect().width : 0
+        w0:h.mode==='col' ? ((colWidths && colWidths[idx]) || Math.round(cell.getBoundingClientRect().width)) : 0,
+        h0:cell.parentElement.getBoundingClientRect().height
       };
       if(h.mode==='col') table.style.tableLayout='fixed';
       ev.preventDefault(); ev.stopPropagation();
