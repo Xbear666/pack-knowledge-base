@@ -733,6 +733,13 @@ html.dark .kb-fav.active { color:var(--yellow); }
   .nav .theme-btn { width:32px; height:32px; }
   .kb-filter-panel { padding-left:12px; padding-right:12px; }
   .kb-card-heading .kb-title-text { font-size:16px; }
+  /* 手机端表格：忽略桌面端保存的固定列宽/百分比宽度，避免窄屏把列挤成一字一行；列有最小宽度，超宽可左右滑动 */
+  .kb-table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:12px 0; max-width:100%; }
+  .kb-table-scroll > table { display:table !important; table-layout:auto !important; width:100% !important; min-width:100%; margin:0 !important; font-size:13px; }
+  .kb-table-scroll > table colgroup col, .kb-table-scroll > table col { width:auto !important; }
+  .kb-table-scroll > table td, .kb-table-scroll > table th { width:auto !important; min-width:3.4em; padding:6px 7px !important; font-size:13px !important; line-height:1.55; white-space:normal !important; word-break:normal !important; overflow-wrap:break-word !important; }
+  .kb-table-scroll > table th { white-space:nowrap !important; }
+  .kb-table-scroll > table td[style*="text-align: left"], .kb-table-scroll > table th[style*="text-align: left"] { text-align:left; }
 }
 
 </style>
@@ -2095,6 +2102,17 @@ kbInitSideResizers();
     try { localStorage.setItem(LAST_VIEW_KEY, JSON.stringify(v)); } catch (_) {}
     return v;
   }
+  /* 给阅读页正文里的普通表格套一层横向滚动容器（.kb-xls 已有自己的容器，不重复包） */
+  function kbWrapTables(root) {
+    if (!root) return;
+    [...root.querySelectorAll('table')].forEach(tb => {
+      if (tb.closest('.kb-table-scroll') || tb.closest('.kb-xls-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'kb-table-scroll';
+      tb.parentNode.insertBefore(wrap, tb);
+      wrap.appendChild(tb);
+    });
+  }
   function kbSanitizeHTML(html) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(`<div>${String(html || '')}</div>`, 'text/html');
@@ -2366,7 +2384,7 @@ kbInitSideResizers();
           ${(it.tags || []).length ? `<div class="kb-tags">${tags}</div>` : ''}`;
         sec.appendChild(card);
         const cardBodyEl = card.querySelector('.card-body');
-        if (cardBodyEl) kbMarkCaptions(cardBodyEl);
+        if (cardBodyEl) { kbMarkCaptions(cardBodyEl); kbWrapTables(cardBodyEl); }
         if (window.kbHydrateAttachments) window.kbHydrateAttachments(card);
         if (window.kbRenderFormulas) window.kbRenderFormulas(card);
         if (terms.length) kbHighlight(card, terms);
@@ -4113,7 +4131,14 @@ kbInitSideResizers();
     const ch=appData.chapters.find(c=>c.id===curChId); if(!ch)return;
     const title=document.getElementById('fItTitle').value.trim(); if(!title){toastMsg('请输入条目标题');return;}
     const edEl=document.getElementById('fItContent');
-    let rawContent=edEl?edEl.innerHTML:'';
+    let rawContent='';
+    if(edEl){
+      /* 克隆后再读取，顺手清掉编辑器里的临时选中态样式类，避免把编辑态样式存进正文 */
+      const tmp=edEl.cloneNode(true);
+      tmp.querySelectorAll('.kb-ed-cell-sel,.kb-ed-sel').forEach(function(x){ x.classList.remove('kb-ed-cell-sel','kb-ed-sel'); if(!x.classList.length) x.removeAttribute('class'); });
+      tmp.querySelectorAll('img').forEach(function(x){ x.style.cursor=''; });
+      rawContent=tmp.innerHTML;
+    }
     rawContent=rawContent.replace(/^(<br\s*\/?>)+/,'').replace(/(<br\s*\/?>)+$/,'').replace(/^<p><br\s*\/?><\/p>$/,'').trim();
     const content=autoLinkHTML(rawContent);
     const attIds=[...new Set([...rawContent.matchAll(/data-kb-attachment="([a-zA-Z0-9_-]+)"/g)].map(m=>m[1]))];
