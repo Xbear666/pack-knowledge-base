@@ -218,28 +218,38 @@ input, textarea, select { font-family: inherit; font-size: 14px; }
 html.dark .kb-dist-legend .lg-n { --dot: #5b6474; }
 .kb-dist .kb-shown { margin-left: auto; font-size: 12px; color: var(--brand-ink); background: var(--brand-soft); padding: 2px 8px; }
 
-/* 章节面板：平贴纸面，仅描边，无阴影 */
+/* 章节面板：每章浅色主题（--ch-main），描边与章节头随主题变化，无阴影 */
 .sec-block {
-  counter-increment: kbsec;
-  background: var(--surface); border: 1px solid var(--divider); border-radius: var(--radius);
-  margin-top: 20px; overflow: hidden;
+  --ch-main: var(--brand);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ch-main) 22%, var(--divider));
+  border-radius: 14px;
+  margin-top: 22px; overflow: hidden;
   scroll-margin-top: calc(var(--nav-h) + 16px);
 }
 #docBody { counter-reset: kbsec; }
 .sec-h {
-  display: flex; align-items: baseline; gap: 10px;
-  padding: 15px 22px 13px; border-bottom: 1px solid var(--hairline); margin: 0;
+  display: flex; align-items: center; gap: 11px;
+  padding: 13px 22px 12px; margin: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ch-main) 11%, var(--bg)) 0%, color-mix(in srgb, var(--ch-main) 4%, var(--bg)) 58%, var(--bg) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--ch-main) 22%, var(--divider));
   scroll-margin-top: calc(var(--nav-h) + 24px);
 }
 .sec-h::before {
-  content: counter(kbsec) ".";
-  flex: none; font-size: 13px; color: var(--t3); font-variant-numeric: tabular-nums;
-  letter-spacing: .02em;
+  content: attr(data-no);
+  flex: none; width: 26px; height: 26px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 700; line-height: 1;
+  color: #fff; background: var(--ch-main);
+  font-variant-numeric: tabular-nums; letter-spacing: 0;
 }
-.sec-h h2 { font-size: 18px; font-weight: 600; letter-spacing: 0; }
+.sec-h h2 { font-size: 18px; font-weight: 600; letter-spacing: 0; color: color-mix(in srgb, var(--ch-main) 26%, var(--t1)); }
 .sec-h .shown {
-  margin-left: auto; font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums;
-  align-self: center;
+  margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ch-main) 50%, var(--t3));
+  background: color-mix(in srgb, var(--ch-main) 9%, transparent);
+  padding: 2px 9px; border-radius: 999px; line-height: 1.5;
+  align-self: center; white-space: nowrap;
 }
 
 /* 条目：纸面内的分行；重要/注意/参考用整卡浅色底表达（不再使用左侧高亮条） */
@@ -291,23 +301,37 @@ html.dark .card[data-level]:not([data-level="normal"]):hover { background: color
 .kb-caption, .card-body .kb-caption, .kb-rich-editor .kb-caption {
   text-align: center; margin: 6px 0 14px; font-size: 14px; line-height: 1.6; color: var(--t2); font-weight: 500;
 }
-/* 前台阅读页：题注不受正文段落 max-width 限制，始终相对整行/表格居中 */
-.card .card-body .kb-caption { max-width: none; width: 100%; text-align: center !important; margin-left: auto; margin-right: auto; }
+/* 前台阅读页：题注不受正文段落 max-width 限制，始终相对整行/表格居中；按章节主题轻微着色 */
+.card .card-body .kb-caption {
+  max-width: none; width: 100%; text-align: center !important; margin-left: auto; margin-right: auto;
+  color: color-mix(in srgb, var(--ch-main, var(--brand)) 42%, var(--t1)); font-weight: 600;
+}
+.card .card-body .kb-caption:has(+ .kb-table-scroll), .card .card-body .kb-caption:has(+ table) { margin-bottom: 8px; }
 /* 公式段：默认居中，可在编辑器用左/中/右对齐任意摆放 */
 .kb-formula-p, .card-body .kb-formula-p, .kb-rich-editor .kb-formula-p { text-align: center; margin: 12px 0; overflow-x: auto; overflow-y: hidden; }
 .card-body .kb-formula-p math, .kb-rich-editor .kb-formula-p math { font-size: 1.06em; }
 /* 原 Word 内嵌 Excel 模板转换出的工作表 */
 .kb-ole-note, .kb-ole-cap { font-size: 12.5px; color: var(--t3); line-height: 1.65; margin: 8px 0 4px; max-width: var(--measure); }
-.kb-ole-cap { font-weight: 600; color: var(--t2); }
-.card-body .kb-xls-wrap, .kb-rich-editor .kb-xls-wrap { margin: 6px 0 14px; overflow-x: auto; border: 1px solid var(--divider); border-radius: 8px; background: var(--bg); }
+.kb-ole-cap { font-weight: 600; color: color-mix(in srgb, var(--ch-main, var(--brand)) 42%, var(--t1)); }
+.card-body .kb-xls-wrap, .kb-rich-editor .kb-xls-wrap {
+  margin: 12px 0 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%;
+  border: 1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 30%, var(--divider));
+  border-radius: 9px; background: var(--bg);
+}
 .card-body table.kb-xls, .kb-rich-editor table.kb-xls { margin: 0; width: auto; min-width: 100%; table-layout: auto; border-collapse: collapse; font-size: 12.5px; line-height: 1.55; }
 .card-body table.kb-xls td, .card-body table.kb-xls th, .kb-rich-editor table.kb-xls td, .kb-rich-editor table.kb-xls th {
-  border: 0; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
-  padding: 3px 7px; vertical-align: top; white-space: normal; min-width: 58px; max-width: 300px; color: var(--t2); overflow-wrap: anywhere;
+  border: 0; border-right: 1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 16%, var(--divider)); border-bottom: 1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 16%, var(--divider));
+  padding: 4px 8px; vertical-align: top; white-space: normal; min-width: 58px; max-width: 300px; color: var(--t2); overflow-wrap: anywhere;
 }
-.card-body table.kb-xls th, .kb-rich-editor table.kb-xls th { background: var(--bg-alt); color: var(--t1); font-weight: 600; text-align: center; }
+.card-body table.kb-xls th, .kb-rich-editor table.kb-xls th {
+  background: color-mix(in srgb, var(--ch-main, var(--brand)) 14%, var(--bg));
+  color: color-mix(in srgb, var(--ch-main, var(--brand)) 68%, var(--t1)); font-weight: 600; text-align: center;
+}
 .card-body table.kb-xls tr:last-child td, .kb-rich-editor table.kb-xls tr:last-child td { border-bottom: 0; }
-.card-body table.kb-xls td.kb-xls-sec, .kb-rich-editor table.kb-xls td.kb-xls-sec { background: color-mix(in srgb, var(--brand) 7%, var(--bg)); color: var(--t1); font-weight: 600; text-align: left; max-width: none; }
+.card-body table.kb-xls td.kb-xls-sec, .kb-rich-editor table.kb-xls td.kb-xls-sec {
+  background: color-mix(in srgb, var(--ch-main, var(--brand)) 10%, var(--bg));
+  color: color-mix(in srgb, var(--ch-main, var(--brand)) 55%, var(--t1)); font-weight: 600; text-align: left; max-width: none;
+}
 .card .card-body p { margin-bottom: 10px; }
 .card .card-body p:last-child { margin-bottom: 0; }
 .card .card-body strong, .card .card-body b { color: var(--t1); font-weight: 600; }
@@ -728,6 +752,87 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
   box-sizing:border-box;
 }
 .card-body th, .kb-rich-editor th { background:var(--bg-alt); font-weight:600; color:var(--t2); }
+
+/* ===== WPS 风格表格样式：随章节主题色变化（实色表头 + 浅色交替行 + 同色系细边框） ===== */
+.card .card-body .kb-table-scroll {
+  max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  padding:1px 0 3px; scrollbar-width:thin;
+}
+.card .card-body .kb-table-scroll::-webkit-scrollbar { height:6px; }
+.card .card-body .kb-table-scroll::-webkit-scrollbar-thumb {
+  background:color-mix(in srgb, var(--ch-main, var(--brand)) 30%, var(--divider)); border-radius:999px;
+}
+.card .card-body .kb-table-scroll::-webkit-scrollbar-track { background:transparent; }
+.card .card-body table:not(.kb-xls), .kb-rich-editor table:not(.kb-xls) {
+  border-collapse:separate; border-spacing:0; box-sizing:border-box;
+  border:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 42%, var(--divider));
+  border-radius:10px; overflow:hidden; background:var(--bg);
+  font-size:14px; line-height:1.65; max-width:100%;
+}
+.card .card-body table:not(.kb-xls) td, .card .card-body table:not(.kb-xls) th,
+.kb-rich-editor table:not(.kb-xls) td, .kb-rich-editor table:not(.kb-xls) th {
+  border:0;
+  border-right:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 20%, var(--divider));
+  border-bottom:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 20%, var(--divider));
+  padding:8px 12px; vertical-align:middle; background-color:transparent;
+  color:var(--t2); font-size:14px; line-height:1.65;
+}
+/* 表头：实色主题底 + 白字居中；兼容首行用 td 充当表头的老文档表格 */
+.card .card-body table:not(.kb-xls) thead th,
+.card .card-body table:not(.kb-xls) > tbody > tr:first-child > th,
+.card .card-body table:not(.kb-xls):not(:has(th)) > tbody > tr:first-child > td,
+.kb-rich-editor table:not(.kb-xls) thead th,
+.kb-rich-editor table:not(.kb-xls) > tbody > tr:first-child > th,
+.kb-rich-editor table:not(.kb-xls):not(:has(th)) > tbody > tr:first-child > td {
+  background:linear-gradient(180deg, color-mix(in srgb, var(--ch-main, var(--brand)) 88%, #fff) 0%, var(--ch-main, var(--brand)) 100%) !important;
+  color:#fff !important; font-weight:600; text-align:center; letter-spacing:.01em;
+  border-right-color:rgba(255,255,255,.24);
+  border-bottom:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 62%, #000);
+  text-shadow:0 1px 1px rgba(0,0,0,.09);
+}
+/* 数据行：极浅主题色交替条纹 */
+.card .card-body table:not(.kb-xls) > tbody > tr:nth-child(even) > td,
+.kb-rich-editor table:not(.kb-xls) > tbody > tr:nth-child(even) > td {
+  background-color:color-mix(in srgb, var(--ch-main, var(--brand)) 7%, var(--bg));
+}
+.card .card-body table:not(.kb-xls) > tbody > tr:nth-child(odd) > td,
+.kb-rich-editor table:not(.kb-xls) > tbody > tr:nth-child(odd) > td {
+  background-color:var(--bg);
+}
+/* 去重外框边线：仅保留表格外边框，避免右/下边缘出现双线 */
+.card .card-body table:not(.kb-xls) > :is(thead, tbody, tfoot) > tr > :last-child,
+.kb-rich-editor table:not(.kb-xls) > :is(thead, tbody, tfoot) > tr > :last-child { border-right:0; }
+.card .card-body table:not(.kb-xls) > :is(thead, tbody, tfoot):last-child > tr:last-child > *,
+.kb-rich-editor table:not(.kb-xls) > :is(thead, tbody, tfoot):last-child > tr:last-child > * { border-bottom:0; }
+/* 表格悬停：浅色主题行高亮，方便宽表横向对照 */
+@media (hover:hover) {
+  .card .card-body table:not(.kb-xls) > tbody > tr:hover > td {
+    background-color:color-mix(in srgb, var(--ch-main, var(--brand)) 11%, var(--bg));
+  }
+}
+/* 编辑器里表格选中态优先于表头/条纹样式，保证批量选中清晰可见（含首行表头） */
+.kb-rich-editor table:not(.kb-xls) td.kb-ed-cell-sel,
+.kb-rich-editor table:not(.kb-xls) th.kb-ed-cell-sel,
+.kb-rich-editor table:not(.kb-xls) > tbody > tr:first-child > th.kb-ed-cell-sel,
+.kb-rich-editor table:not(.kb-xls):not(:has(th)) > tbody > tr:first-child > td.kb-ed-cell-sel,
+.kb-rich-editor table:not(.kb-xls) > thead > tr > th.kb-ed-cell-sel {
+  background:color-mix(in srgb, var(--brand) 16%, var(--bg)) !important;
+  color:var(--t1) !important; box-shadow:inset 0 0 0 2px var(--brand);
+}
+/* 侧边栏章节序号、筛选中状态跟随章节主题色 */
+.chapter-row .ch-num { color:color-mix(in srgb, var(--ch-main, var(--t3)) 68%, var(--t3)); font-weight:600; }
+.chapter-row.active .ch-num { color:var(--ch-main, var(--accent)); }
+.chapter-row.filtered {
+  background:color-mix(in srgb, var(--ch-main, var(--brand)) 10%, transparent);
+  color:var(--t1);
+}
+.chapter-row.filtered .ch-num { color:var(--ch-main, var(--brand-ink)); }
+.chapter-row .ch-filter-tag {
+  background:color-mix(in srgb, var(--ch-main, var(--brand)) 14%, transparent);
+  color:color-mix(in srgb, var(--ch-main, var(--brand)) 78%, var(--t1));
+}
+.sub-toc a.on { color:var(--ch-main, var(--brand)); border-left-color:var(--ch-main, var(--brand)); }
+.sub-toc a.on .num { color:var(--ch-main, var(--brand)); }
 .card-body pre, .kb-rich-editor pre { background:var(--bg-alt); border:1px solid var(--hairline); border-radius:10px; padding:12px 14px; overflow:auto; font-family:var(--font-mono); font-size:13px; line-height:1.65; margin:12px 0; }
 .card-body code { font-family:var(--font-mono); font-size:.92em; background:var(--bg-mute); border-radius:4px; padding:1px 5px; }
 
@@ -797,13 +902,28 @@ html.dark .kb-fav.active { color:var(--yellow); }
   .nav .theme-btn { width:32px; height:32px; }
   .kb-filter-panel { padding-left:12px; padding-right:12px; }
   .kb-card-heading .kb-title-text { font-size:16px; }
-  /* 手机端表格：忽略桌面端保存的固定列宽/百分比宽度，避免窄屏把列挤成一字一行；列有最小宽度，超宽可左右滑动 */
-  .kb-table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:12px 0; max-width:100%; }
-  .kb-table-scroll > table { display:table !important; table-layout:auto !important; width:100% !important; min-width:100%; margin:0 !important; font-size:13px; }
+  /* 手机端章节头：紧凑徽章 + 单行标题，保持章节主题浅色渐变 */
+  .sec-block { border-radius:12px; margin-top:16px; }
+  .sec-h { padding:11px 14px 10px; gap:8px; }
+  .sec-h::before { width:24px; height:24px; border-radius:7px; font-size:12px; }
+  .sec-h h2 { font-size:16.5px; line-height:1.4; }
+  .sec-h .shown { font-size:11px; padding:1px 7px; }
+  /* 手机端表格：忽略桌面端保存的固定列宽/百分比宽度，避免窄屏把列挤成一字一行；表格按内容展开，超宽在容器内左右滑动 */
+  .card .card-body .kb-table-scroll { margin:12px 0 16px; padding:0 0 4px; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .kb-table-scroll > table, .card .card-body .kb-table-scroll > table {
+    display:table !important; table-layout:auto !important;
+    width:auto !important; min-width:100%; max-width:none !important;
+    margin:0 !important; font-size:13px; border-radius:9px;
+  }
   .kb-table-scroll > table colgroup col, .kb-table-scroll > table col { width:auto !important; }
-  .kb-table-scroll > table td, .kb-table-scroll > table th { width:auto !important; min-width:3.4em; padding:6px 7px !important; font-size:13px !important; line-height:1.55; white-space:normal !important; word-break:normal !important; overflow-wrap:break-word !important; }
-  .kb-table-scroll > table th { white-space:nowrap !important; }
+  .kb-table-scroll > table td, .kb-table-scroll > table th {
+    width:auto !important; min-width:3.4em; padding:7px 8px !important;
+    font-size:13px !important; line-height:1.6 !important;
+    white-space:normal !important; word-break:normal !important; overflow-wrap:break-word !important;
+  }
+  .kb-table-scroll > table th { white-space:nowrap !important; font-size:12.5px !important; padding:7px 9px !important; }
   .kb-table-scroll > table td[style*="text-align: left"], .kb-table-scroll > table th[style*="text-align: left"] { text-align:left; }
+  .kb-table-scroll > table td[style*="text-align: center"], .kb-table-scroll > table th[style*="text-align: center"] { text-align:center; }
 }
 
 </style>
@@ -905,7 +1025,7 @@ html.dark .kb-fav.active { color:var(--yellow); }
         <p class="desc" id="docDesc">在这里查看储能Pack设计规范、操作规范和常见问题解答。</p>
         <div id="docStat"></div>
       </div>
-      <div id="docBody"><section class="sec-block" id="sec-ch3" data-chapter="ch3"><div class="sec-h"><h2>常用操作流程</h2><span class="shown">1 条</span></div><article class="card highlight-target" id="item-i31" data-item-id="i31" data-chapter-id="ch3">
+      <div id="docBody"><section class="sec-block" id="sec-ch3" data-chapter="ch3" style="--ch-main:#3f7f3b"><div class="sec-h" data-no="1"><h2>常用操作流程</h2><span class="shown">1 条</span></div><article class="card highlight-target" id="item-i31" data-item-id="i31" data-chapter-id="ch3">
           <div class="card-title kb-card-heading">
             <span class="kb-title-text">物料请购流程</span>
             
@@ -1042,6 +1162,22 @@ let curChId = null;
 let hasUnsavedChanges = false;
 let openChId = null; // 当前展开的章节（侧边栏）
 let searchQ = '';
+
+/* 章节浅色主题色板（14 色循环）：用于章节头、表格表头/条纹/边框与侧边栏章节标记 */
+const KB_CHAPTER_THEMES = [
+  '#3f6fb5', '#237a7a', '#3f7f3b', '#b35f20', '#b5545c', '#7a63ad', '#aa5079',
+  '#3e7089', '#947021', '#247a68', '#91643f', '#4f63ad', '#a3557f', '#687a32'
+];
+function kbChapterColor(idx) {
+  const n = KB_CHAPTER_THEMES.length;
+  const i = Number.isFinite(Number(idx)) ? Math.trunc(Number(idx)) : 0;
+  return KB_CHAPTER_THEMES[((i % n) + n) % n];
+}
+function kbChapterThemeMeta(chId) {
+  const i = (appData && Array.isArray(appData.chapters)) ? appData.chapters.findIndex(c => String(c.id) === String(chId)) : -1;
+  const idx = i >= 0 ? i : 0;
+  return { idx: idx, no: i >= 0 ? i + 1 : 1, color: kbChapterColor(idx) };
+}
 
 function sampleData() {
   return {
@@ -1506,10 +1642,12 @@ function renderDoc() {
 
     // 章节标题
     const sec = document.createElement('div');
+    const chMeta = kbChapterThemeMeta(ch.id);
     sec.className = 'sec-block';
     sec.id = 'sec-' + ch.id;
+    sec.style.setProperty('--ch-main', chMeta.color);
     sec.innerHTML = `
-      <div class="sec-h">
+      <div class="sec-h" data-no="${chMeta.no}">
         <h2>${esc(ch.title)}</h2>
         <span class="shown">${items.length} 条</span>
       </div>
@@ -2351,6 +2489,7 @@ kbInitSideResizers();
       const block = document.createElement('div');
       block.className = 'chapter-block' + (isOpen ? ' open' : '');
       block.dataset.chapterBlock = ch.id;
+      block.style.setProperty('--ch-main', kbChapterColor(idx));
       block.innerHTML = `
         <button type="button" class="chapter-row ${isFiltered ? 'filtered active' : ''}" data-ch="${kbEsc(ch.id)}" aria-expanded="${isOpen}" title="单击展开/收起目录 · 双击只看本章内容">
           <span class="ch-num">${idx+1}</span><span class="ch-title">${kbEsc(ch.title)}</span>
@@ -2419,8 +2558,10 @@ kbInitSideResizers();
       if (!matched.size) return;
       visibleCount += matched.size;
       const sec = document.createElement('section');
+      const chMeta = kbChapterThemeMeta(ch.id);
       sec.className = 'sec-block'; sec.id = 'sec-' + ch.id; sec.dataset.chapter = ch.id;
-      sec.innerHTML = `<div class="sec-h"><h2>${kbEsc(ch.title)}</h2><span class="shown">${matched.size} 条</span></div>`;
+      sec.style.setProperty('--ch-main', chMeta.color);
+      sec.innerHTML = `<div class="sec-h" data-no="${chMeta.no}"><h2>${kbEsc(ch.title)}</h2><span class="shown">${matched.size} 条</span></div>`;
       body.appendChild(sec);
       kbWalkTree(kbBuildTree(ch.items), (it, num, depth) => {
         if (!matched.has(String(it.id))) return;
@@ -4330,6 +4471,7 @@ kbInitSideResizers();
     kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; kbCellDraft=null; kbCellSelectMode=false; kbEdSelectedImg=null;
     const imgOpsInit=document.getElementById('kbEdImgOps'); if(imgOpsInit) imgOpsInit.style.display='none';
     if (edRoot) {
+      edRoot.style.setProperty('--ch-main', kbChapterThemeMeta(ch.id).color);
       kbEdHistInit(edRoot);
       const edTb = edRoot.parentElement ? edRoot.parentElement.querySelector('.kb-ed-toolbar') : null;
       if(edTb) edTb.addEventListener('mousedown', ev => {
