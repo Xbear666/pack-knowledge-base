@@ -572,9 +572,11 @@ body.kb-resizing, body.kb-resizing * { cursor: col-resize !important; user-selec
   .admin-head { flex-wrap: wrap; gap: 10px; }
   .side-resizer, .admin-side-resizer { display: none; }
   .nav .brand span { display: none; }
-  .nav .brand .logo-img { width:92px; height:25px; }
-  .nav-in { padding: 0 14px; gap: 10px; }
-  .nav .admin-btn { padding: 6px 10px; }
+  .nav .brand .logo-img { width:78px; height:21px; }
+  .nav-in { padding: 0 10px; gap: 8px; }
+  .nav .admin-btn { padding: 6px 9px; }
+  .nav .search input { padding-left: 30px; font-size: 13px; }
+  .nav .search svg { left: 10px; }
   .card .card-body { font-size: 15px; line-height: 1.75; }
   .kb-fav, .kb-anchor { width:32px; height:32px; min-width:32px; opacity:1; }
   .kb-card-heading { gap: 4px; }
@@ -614,6 +616,13 @@ html.dark .kb-hit { background:rgba(251,191,36,.28); color:inherit; }
 .nav .theme-btn { width:34px; height:34px; display:grid; place-items:center; border:0; border-radius:8px; color:var(--t2); font-size:16px; }
 .nav .theme-btn:hover { color:var(--t1); background:var(--bg-mute); }
 .nav .theme-btn:disabled { opacity:.55; cursor:default; }
+.nav .kb-multi-btn { width:auto; display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:0 9px; }
+.nav .kb-multi-btn svg { flex:none; transition:filter .18s, opacity .18s; }
+.nav .kb-multi-btn .kb-multi-label { font-size:12.5px; font-weight:500; white-space:nowrap; }
+.nav .kb-multi-btn[aria-pressed="true"] { color:var(--brand); background:var(--brand-soft); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--brand) 20%, transparent); }
+.nav .kb-multi-btn[aria-pressed="true"]:hover { color:var(--brand); background:var(--brand-soft); }
+.nav .kb-multi-btn[aria-pressed="false"] svg { filter:grayscale(1); opacity:.55; }
+.nav .kb-multi-btn[aria-pressed="false"] .kb-multi-label { opacity:.75; }
 @keyframes kb-refresh-spin { to { transform: rotate(360deg); } }
 #refreshBtn.spinning svg { animation: kb-refresh-spin .9s linear infinite; }
 .kb-filter-panel { margin:20px 0 0; padding:18px 6px 0; border-top:1px solid var(--hairline); }
@@ -833,6 +842,23 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 }
 .sub-toc a.on { color:var(--ch-main, var(--brand)); border-left-color:var(--ch-main, var(--brand)); }
 .sub-toc a.on .num { color:var(--ch-main, var(--brand)); }
+/* ===== 可选：章节多彩填充（给条目内容框铺一层很浅的章节主题色，保留重要程度语义色） ===== */
+html.kb-multicolor .card { background:color-mix(in srgb, var(--ch-main, var(--brand)) 6%, var(--bg)); }
+html.kb-multicolor .card:hover { background:color-mix(in srgb, var(--ch-main, var(--brand)) 9%, var(--bg)); }
+html.kb-multicolor .card[data-level]:not([data-level="normal"]) {
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 7%, color-mix(in srgb, var(--ch-main, var(--brand)) 6%, var(--bg)));
+}
+html.kb-multicolor .card[data-level]:not([data-level="normal"]):hover {
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 11%, color-mix(in srgb, var(--ch-main, var(--brand)) 8%, var(--bg)));
+}
+html.dark.kb-multicolor .card { background:color-mix(in srgb, var(--ch-main, var(--brand)) 13%, var(--bg)); }
+html.dark.kb-multicolor .card:hover { background:color-mix(in srgb, var(--ch-main, var(--brand)) 18%, var(--bg)); }
+html.dark.kb-multicolor .card[data-level]:not([data-level="normal"]) {
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 16%, color-mix(in srgb, var(--ch-main, var(--brand)) 11%, var(--bg)));
+}
+html.dark.kb-multicolor .card[data-level]:not([data-level="normal"]):hover {
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 21%, color-mix(in srgb, var(--ch-main, var(--brand)) 14%, var(--bg)));
+}
 .card-body pre, .kb-rich-editor pre { background:var(--bg-alt); border:1px solid var(--hairline); border-radius:10px; padding:12px 14px; overflow:auto; font-family:var(--font-mono); font-size:13px; line-height:1.65; margin:12px 0; }
 .card-body code { font-family:var(--font-mono); font-size:.92em; background:var(--bg-mute); border-radius:4px; padding:1px 5px; }
 
@@ -898,8 +924,10 @@ html.dark .kb-fav.active { color:var(--yellow); }
 .kb-empty-action { display:inline-flex; margin-top:14px; border:1px solid var(--divider); border-radius:8px; padding:6px 13px; color:var(--brand); font-size:13px; }
 .kb-stat-pill { display:inline-block; margin-left:5px; padding:1px 7px; border-radius:6px; background:var(--brand-soft); color:var(--brand); font-size:12px; font-variant-numeric:tabular-nums; }
 @media (max-width:768px) {
-  .nav .nav-right { gap:4px; }
-  .nav .theme-btn { width:32px; height:32px; }
+  .nav .nav-right { gap:3px; }
+  .nav .theme-btn { width:30px; height:30px; }
+  .nav .kb-multi-btn { width:30px; padding:0; gap:0; justify-content:center; }
+  .nav .kb-multi-btn .kb-multi-label { display:none; }
   .kb-filter-panel { padding-left:12px; padding-right:12px; }
   .kb-card-heading .kb-title-text { font-size:16px; }
   /* 手机端章节头：紧凑徽章 + 单行标题，保持章节主题浅色渐变 */
@@ -945,6 +973,7 @@ html.dark .kb-fav.active { color:var(--yellow); }
     <div class="nav-right">
       <button class="theme-btn" id="refreshBtn" type="button" title="从云端刷新最新内容" aria-label="从云端刷新最新内容" onclick="refreshFromCloud()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
       <button class="theme-btn" id="themeToggle" type="button" title="切换深色模式" aria-label="切换深色模式" aria-pressed="false">☾</button>
+      <button class="theme-btn kb-multi-btn" id="multiToggle" type="button" title="章节多彩填充：开（点击关闭）" aria-label="章节多彩填充" aria-pressed="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r="1.1" fill="#e45757" stroke="none"/><circle cx="17.5" cy="10.5" r="1.1" fill="#e0a63f" stroke="none"/><circle cx="8.5" cy="7.5" r="1.1" fill="#2f9e7a" stroke="none"/><circle cx="6.5" cy="12.5" r="1.1" fill="#4f7fc7" stroke="none"/></svg><span class="kb-multi-label">多彩</span></button>
       <button class="admin-btn" onclick="enterAdmin()">管理</button>
     </div>
   </div>
@@ -2789,6 +2818,25 @@ kbInitSideResizers();
     try { dark = localStorage.getItem('h5_kb_theme') === 'dark' || (!localStorage.getItem('h5_kb_theme') && matchMedia('(prefers-color-scheme: dark)').matches); } catch (_) {}
     applyTheme(dark);
     if (theme) theme.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+    /* 章节多彩填充开关：给条目内容框浅色填充当前章节主题色（默认开启，记忆上次选择） */
+    const multiBtn = document.getElementById('multiToggle');
+    function applyMulti(on) {
+      document.documentElement.classList.toggle('kb-multicolor', !!on);
+      if (multiBtn) {
+        multiBtn.setAttribute('aria-pressed', String(!!on));
+        multiBtn.title = on ? '章节多彩填充：开（点击关闭）' : '章节多彩填充：关（点击开启）';
+        multiBtn.setAttribute('aria-label', on ? '章节多彩填充：已开启' : '章节多彩填充：已关闭');
+      }
+      try { localStorage.setItem('h5_kb_multicolor', on ? '1' : '0'); } catch (_) {}
+    }
+    let multiOn = true;
+    try { const savedMulti = localStorage.getItem('h5_kb_multicolor'); if (savedMulti === '0') multiOn = false; else if (savedMulti === '1') multiOn = true; } catch (_) {}
+    applyMulti(multiOn);
+    if (multiBtn) multiBtn.addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('kb-multicolor');
+      applyMulti(next);
+      if (typeof toast === 'function') toast(next ? '已开启章节多彩填充' : '已关闭章节多彩填充');
+    });
     const levels = document.getElementById('kbLevelFilters');
     if (levels) levels.addEventListener('click', ev => {
       const b = ev.target.closest('[data-kb-level]'); if (!b) return;
