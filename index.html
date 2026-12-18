@@ -662,30 +662,35 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .chapter-row .fold-arrow { transition:transform .18s, background .16s; border-radius:4px; }
 .chapter-row:hover .fold-arrow { background:var(--bg-mute); color:var(--t1); }
 .chapter-row.active:not(.filtered) { box-shadow:none; }
-/* ===== 正文编辑器工具栏（参考 WPS 功能区：浅色分组条 + 扁平图标按钮 + 上下文工具条） ===== */
+/* ===== 正文编辑器功能区（仿 WPS 功能区：紧凑分组、细分割线、白底描边下拉与 A+/A-） ===== */
 .kb-ed-toolbar {
-  display:flex; flex-wrap:wrap; align-items:center; gap:4px 0;
-  margin-bottom:10px; padding:5px 7px;
-  border:1px solid var(--divider); border-radius:10px;
+  position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:0;
+  margin-bottom:10px; padding:4px 6px 3px; max-width:100%; box-sizing:border-box;
+  border:1px solid var(--divider); border-radius:8px;
   background:var(--surface); box-shadow:0 1px 2px rgba(16,20,26,.04);
 }
-.kb-ed-toolbar .kb-ed-group { display:inline-flex; align-items:center; gap:1px; padding:0 2px; flex:none; }
+.kb-ed-toolbar .kb-ed-group {
+  display:inline-flex; align-items:center; gap:1px; padding:1px 5px;
+  flex:0 1 auto; flex-wrap:wrap; min-width:0; max-width:100%;
+}
+.kb-ed-toolbar .kb-ed-group + .kb-ed-group { border-left:1px solid var(--hairline); }
+.kb-ed-toolbar .kb-ed-quick { padding-left:0; }
 .kb-ed-toolbar .kb-ed-break { flex-basis:100%; height:0; }
-.kb-ed-toolbar .kb-ed-sep { width:1px; height:20px; background:var(--divider); margin:0 3px; flex:none; }
+.kb-ed-toolbar .kb-ed-sep { width:1px; height:18px; background:var(--divider); margin:0 3px; flex:none; }
 .kb-ed-toolbar .btn-sm {
-  min-height:30px; height:30px; padding:0 7px;
+  min-height:28px; height:28px; padding:0 6px;
   display:inline-flex; align-items:center; justify-content:center; gap:4px;
-  border:1px solid transparent; border-radius:6px;
+  border:1px solid transparent; border-radius:4px;
   background:transparent; color:var(--t2);
   font-size:12.5px; line-height:1; white-space:nowrap;
   transition:background .14s, color .14s, border-color .14s;
 }
 .kb-ed-toolbar .btn-sm:hover { background:var(--bg-mute); color:var(--t1); border-color:transparent; }
 .kb-ed-toolbar .btn-sm:active { background:color-mix(in srgb, var(--brand) 12%, var(--bg-mute)); }
-.kb-ed-toolbar .btn-sm svg, .kb-ed-toolbar .kb-ed-ico-btn svg { width:16px; height:16px; display:block; }
-.kb-ed-toolbar .btn-sm.kb-ed-btn-text { padding:0 9px; }
+.kb-ed-toolbar .btn-sm svg, .kb-ed-toolbar .kb-ed-ico-btn svg { width:15px; height:15px; display:block; }
+.kb-ed-toolbar .btn-sm.kb-ed-btn-text { padding:0 7px; }
 .kb-ed-toolbar .kb-ed-ico-btn {
-  width:30px; height:30px; padding:0; border:0; border-radius:6px;
+  width:28px; height:28px; padding:0; border:0; border-radius:4px;
   display:inline-flex; align-items:center; justify-content:center;
   background:transparent; color:var(--t2); transition:background .14s, color .14s, opacity .14s;
 }
@@ -693,23 +698,25 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .kb-ed-toolbar .kb-ed-ico-btn:active:not(:disabled) { background:color-mix(in srgb, var(--brand) 12%, var(--bg-mute)); }
 .kb-ed-toolbar .kb-ed-ico-btn:disabled { opacity:.28; cursor:default; }
 .kb-ed-toolbar select.kb-ed-select {
-  height:30px; width:auto; border:1px solid transparent; border-radius:6px;
-  background-color:transparent; color:var(--t1); font-size:12.5px; padding:0 22px 0 7px;
+  height:28px; width:auto; border:1px solid var(--divider); border-radius:4px;
+  background-color:var(--bg); color:var(--t1); font-size:12.5px; padding:0 20px 0 7px;
   cursor:pointer; appearance:none; -webkit-appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%236d747d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat; background-position:right 6px center; background-size:10px;
+  background-repeat:no-repeat; background-position:right 5px center; background-size:10px;
   transition:background-color .14s, border-color .14s;
 }
-.kb-ed-toolbar select.kb-ed-select:hover { background-color:var(--bg-mute); }
-.kb-ed-toolbar select.kb-ed-select:focus { border-color:var(--brand); background-color:var(--surface); }
-.kb-ed-toolbar select.kb-ed-select[title="字体"] { min-width:88px; }
-.kb-ed-toolbar select.kb-ed-select[title="字号"] { min-width:68px; }
-.kb-ed-toolbar select.kb-ed-select[title="行间距"] { min-width:78px; }
+.kb-ed-toolbar select.kb-ed-select:hover { border-color:color-mix(in srgb, var(--t3) 45%, var(--divider)); background-color:var(--surface); }
+.kb-ed-toolbar select.kb-ed-select:focus { border-color:var(--brand); background-color:var(--surface); outline:none; }
+.kb-ed-toolbar select.kb-ed-select[title="字体"] { min-width:104px; max-width:132px; }
+.kb-ed-toolbar select.kb-ed-select[title="字号"] { min-width:58px; }
+.kb-ed-toolbar select.kb-ed-select[title="行间距"] { min-width:68px; }
 .kb-ed-toolbar select.kb-ed-select[title="表格宽度"] { min-width:70px; }
 .kb-ed-toolbar select.kb-ed-select[title="线宽"] { min-width:68px; }
+.kb-ed-toolbar .kb-ed-fs-btn { width:27px; padding:0; font-family:Georgia, "Times New Roman", serif; font-size:13px; font-weight:700; }
+.kb-ed-toolbar .kb-ed-fs-btn sup { font-size:9px; line-height:0; vertical-align:super; margin-left:1px; }
 .kb-ed-toolbar input.kb-ed-num {
-  width:74px; height:30px; border:1px solid var(--divider); border-radius:6px;
-  background:var(--bg-soft); color:var(--t1); font-size:12px; padding:0 6px;
+  width:74px; height:28px; border:1px solid var(--divider); border-radius:4px;
+  background:var(--bg); color:var(--t1); font-size:12px; padding:0 6px;
   font-variant-numeric:tabular-nums; transition:border-color .14s, background .14s;
 }
 .kb-ed-toolbar input.kb-ed-num:focus { border-color:var(--brand); background:var(--surface); outline:none; }
@@ -717,7 +724,7 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .kb-ed-toolbar input.kb-ed-num.kb-ed-num-sm { width:62px; }
 .kb-ed-toolbar input.kb-ed-color {
   flex:0 0 auto; width:27px; height:27px; padding:2px; margin:0 2px;
-  border:1px solid transparent; border-radius:6px; background:transparent; cursor:pointer;
+  border:1px solid transparent; border-radius:4px; background:transparent; cursor:pointer;
   transition:background .14s;
 }
 .kb-ed-toolbar input.kb-ed-color:hover { background:var(--bg-mute); }
@@ -726,10 +733,10 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .kb-ed-toolbar input.kb-ed-color::-moz-color-swatch { border:1px solid var(--divider); border-radius:4px; }
 /* 选中图片 / 光标进入表格时出现的上下文工具条（类似 WPS 的“图片工具 / 表格工具”） */
 .kb-ed-img-ops, .kb-ed-tbl-ops {
-  flex-basis:100%; width:100%; display:inline-flex; gap:2px; align-items:center; flex-wrap:wrap;
-  margin-top:3px; padding:4px 6px;
+  flex-basis:100%; width:100%; box-sizing:border-box; display:inline-flex; gap:2px; align-items:center; flex-wrap:wrap;
+  margin-top:3px; padding:3px 5px;
   border:1px solid color-mix(in srgb, var(--brand) 18%, var(--divider));
-  border-radius:8px;
+  border-radius:6px;
   background:color-mix(in srgb, var(--brand) 4%, var(--bg-soft));
 }
 .kb-ed-img-ops .kb-ed-lab, .kb-ed-tbl-ops .kb-ed-lab {
@@ -739,11 +746,95 @@ html.dark .chip:hover { border-color:#4a4f56; }
 }
 .kb-ed-img-ops .kb-ed-sep, .kb-ed-tbl-ops .kb-ed-sep { width:1px; height:18px; background:var(--divider); margin:0 2px; flex:none; }
 .kb-ed-tbl-ops { gap:1px; }
-.kb-ed-tbl-ops .btn-sm { padding:0 5px; font-size:12px; min-width:28px; }
+.kb-ed-tbl-ops .btn-sm { padding:0 6px; font-size:12px; min-width:26px; height:27px; }
 .kb-ed-tbl-ops input.kb-ed-num { width:64px; padding:0 5px; }
 .kb-ed-tbl-ops .kb-ed-lab { padding:2px 6px; margin-right:2px; }
 .kb-ed-tbl-ops .kb-ed-btn-on { background:var(--brand) !important; color:#fff !important; border-color:var(--brand) !important; }
 .kb-ed-tbl-ops .kb-ed-count { font-size:11.5px; color:var(--brand-ink); font-weight:600; white-space:nowrap; padding:0 3px; }
+.kb-ed-tbl-ops .kb-ed-dd-btn::after { content:'▾'; font-size:9px; opacity:.62; margin-left:1px; }
+.kb-ed-tbl-ops .kb-ed-hint { margin-left:auto; padding:0 4px; font-size:11px; color:var(--t3); white-space:nowrap; }
+/* 表格下拉面板（合并 / 换行 / 边框 / 表格样式 / 行和列 / 单元格） */
+.kb-ed-pop {
+  position:fixed; z-index:170; display:none; box-sizing:border-box;
+  padding:10px; max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:auto;
+  border:1px solid var(--hairline); border-radius:10px; background:var(--bg); color:var(--t1);
+  box-shadow:var(--shadow-pop); font-size:13px; line-height:1.4;
+}
+.kb-ed-pop.active { display:block; }
+.kb-ed-pop .pop-title { margin:0 0 7px; font-size:12px; font-weight:600; color:var(--t2); letter-spacing:.02em; }
+.kb-ed-pop .pop-section + .pop-section { border-top:1px solid var(--hairline); margin-top:7px; padding-top:7px; }
+.kb-ed-pop .pop-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:2px 4px; }
+.kb-ed-pop .pop-item {
+  display:flex; align-items:center; gap:7px; width:100%; min-height:30px; padding:5px 8px;
+  border:0; border-radius:6px; background:transparent; color:var(--t1); font-size:13px; text-align:left; cursor:pointer; white-space:nowrap;
+}
+.kb-ed-pop .pop-item:hover { background:var(--bg-mute); }
+.kb-ed-pop .pop-item.on { background:var(--brand-soft); color:var(--brand-ink); font-weight:600; }
+.kb-ed-pop .pop-item .tick { margin-left:auto; color:var(--brand); font-weight:700; }
+.kb-ed-pop .pop-item .pop-key { margin-left:auto; padding-left:12px; font-size:11px; color:var(--t3); font-weight:400; }
+.kb-ed-pop .pop-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.kb-ed-pop .pop-row > label { min-width:38px; font-size:12px; color:var(--t2); }
+.kb-ed-pop .pop-row input[type=number], .kb-ed-pop .pop-row select {
+  height:28px; width:auto; border:1px solid var(--divider); border-radius:5px; background:var(--bg); color:var(--t1);
+  font-size:12.5px; padding:0 6px;
+}
+.kb-ed-pop .pop-row input[type=number] { width:70px; }
+.kb-ed-pop .pop-row input[type=color] { width:32px; height:28px; padding:1px; border:1px solid var(--divider); border-radius:5px; background:var(--bg); cursor:pointer; }
+.kb-ed-pop .pop-mini-btn {
+  height:28px; padding:0 10px; border:1px solid var(--divider); border-radius:5px;
+  background:var(--bg); color:var(--t1); font-size:12.5px; cursor:pointer; white-space:nowrap;
+}
+.kb-ed-pop .pop-mini-btn:hover { border-color:var(--brand); color:var(--brand-ink); background:var(--brand-soft); }
+.kb-ed-pop .pop-mini-btn.on, .kb-ed-pop .pop-mini-btn.kb-ed-btn-on { border-color:var(--brand); background:var(--brand-soft); color:var(--brand-ink); font-weight:600; }
+.kb-ed-pop .pop-hint { margin-top:7px; padding:6px 7px; border-radius:5px; background:var(--bg-soft); color:var(--t3); font-size:11.5px; line-height:1.6; white-space:normal; }
+.kb-ed-pop .pop-lead { font-size:12.5px; color:var(--t2); margin:0 0 7px; }
+/* 表格样式面板：主题色圆点 + 样式缩略图（仿 WPS 表格样式库） */
+.tbl-style-panel { width:min(346px, calc(100vw - 38px)); }
+.tbl-style-palette { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px; }
+.tbl-style-palette .pop-label { font-size:12px; color:var(--t2); margin-right:2px; }
+.tbl-pal-dot {
+  position:relative; width:21px; height:21px; padding:0; border-radius:50%; cursor:pointer;
+  border:2px solid var(--bg); box-shadow:0 0 0 1px var(--divider); flex:none;
+}
+.tbl-pal-dot:hover { box-shadow:0 0 0 2px color-mix(in srgb, var(--brand) 45%, var(--divider)); }
+.tbl-pal-dot.on { box-shadow:0 0 0 2px var(--brand); }
+.tbl-pal-dot.on::after { content:'✓'; position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:11px; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.45); }
+.tbl-style-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; }
+.tbl-style-card {
+  --tc: var(--brand);
+  padding:3px; border:1px solid var(--divider); border-radius:6px; background:var(--surface); cursor:pointer;
+  display:flex; flex-direction:column; gap:3px; min-width:0; text-align:center;
+}
+.tbl-style-card:hover { border-color:color-mix(in srgb, var(--brand) 55%, var(--divider)); }
+.tbl-style-card.on { border-color:var(--brand); box-shadow:0 0 0 1px var(--brand); background:var(--brand-soft); }
+.tbl-style-card .ts-name { font-size:10.5px; color:var(--t2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tbl-style-card.on .ts-name { color:var(--brand-ink); font-weight:600; }
+.tbl-thumb {
+  display:flex; flex-direction:column; width:100%; height:42px; overflow:hidden;
+  border:1px solid color-mix(in srgb, var(--tc) 40%, var(--divider)); border-radius:3px; background:var(--bg);
+}
+.tbl-thumb .tr { flex:1; display:flex; min-height:0; }
+.tbl-thumb .tc { flex:1; border-right:1px solid color-mix(in srgb, var(--tc) 20%, var(--divider)); border-bottom:1px solid color-mix(in srgb, var(--tc) 20%, var(--divider)); }
+.tbl-thumb .tr .tc:last-child { border-right:0; }
+.tbl-thumb .tr:last-child .tc { border-bottom:0; }
+.tbl-style-card[data-ts="theme"] .tbl-thumb .tr:first-child .tc,
+.tbl-style-card[data-ts="header"] .tbl-thumb .tr:first-child .tc,
+.tbl-style-card[data-ts="firstcol"] .tbl-thumb .tr:first-child .tc { background:var(--tc); }
+.tbl-style-card[data-ts="theme"] .tbl-thumb .tr:nth-child(3) .tc,
+.tbl-style-card[data-ts="firstcol"] .tbl-thumb .tr:nth-child(3) .tc { background:color-mix(in srgb, var(--tc) 8%, var(--bg)); }
+.tbl-style-card[data-ts="firstcol"] .tbl-thumb .tr:not(:first-child) .tc:first-child { background:color-mix(in srgb, var(--tc) 18%, var(--bg)); }
+.tbl-style-card[data-ts="grid"] .tbl-thumb .tr:first-child .tc { background:color-mix(in srgb, var(--tc) 16%, var(--bg)); }
+.tbl-style-card[data-ts="grid"] .tbl-thumb { border-color:color-mix(in srgb, var(--tc) 55%, var(--divider)); }
+.tbl-style-card[data-ts="striped"] .tbl-thumb .tr:first-child .tc { background:color-mix(in srgb, var(--tc) 18%, var(--bg)); }
+.tbl-style-card[data-ts="striped"] .tbl-thumb .tr:nth-child(odd):not(:first-child) .tc { background:color-mix(in srgb, var(--tc) 12%, var(--bg)); }
+.tbl-style-card[data-ts="soft"] .tbl-thumb .tr:first-child .tc { background:color-mix(in srgb, var(--tc) 24%, var(--bg)); }
+.tbl-style-card[data-ts="soft"] .tbl-thumb .tr:nth-child(even) .tc { background:color-mix(in srgb, var(--tc) 10%, var(--bg)); }
+.tbl-style-card[data-ts="soft"] .tbl-thumb .tr:nth-child(odd) .tc { background:color-mix(in srgb, var(--tc) 4%, var(--bg)); }
+.tbl-style-card[data-ts="three"] .tbl-thumb { border-top:2px solid var(--tc); border-bottom:2px solid var(--tc); border-left-color:transparent; border-right-color:transparent; border-radius:0; }
+.tbl-style-card[data-ts="three"] .tbl-thumb .tr:first-child .tc { border-bottom:1.5px solid var(--tc); background:transparent; }
+.tbl-style-card[data-ts="three"] .tbl-thumb .tc { border-right-color:transparent; border-bottom-color:transparent; }
+.tbl-style-card[data-ts="minimal"] .tbl-thumb .tc { border-right-color:color-mix(in srgb, var(--tc) 20%, var(--divider)); border-bottom-color:color-mix(in srgb, var(--tc) 20%, var(--divider)); }
+.tbl-style-card[data-ts="minimal"] .tbl-thumb .tr:first-child .tc { background:color-mix(in srgb, var(--tc) 6%, var(--bg)); }
 body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 .kb-rich-editor table { cursor:default; }
 .kb-rich-editor { min-height:182px; max-height:56vh; overflow:auto; border:1px solid var(--divider); border-radius:10px; background:var(--bg-soft); padding:12px 14px; line-height:1.75; font-size:15px; outline:none; transition:border-color .16s; font-family:var(--font-doc); }
@@ -751,8 +842,19 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 .kb-rich-editor p { margin:0 0 8px; }
 .kb-rich-editor img { max-width:100%; height:auto; border-radius:6px; margin:4px 6px; display:inline-block; vertical-align:middle; }
 .kb-rich-editor img.kb-ed-sel { outline:2px solid var(--brand); outline-offset:1px; }
+.kb-rich-editor td, .kb-rich-editor th { position:relative; }
 .kb-rich-editor td.kb-ed-cell-sel, .kb-rich-editor th.kb-ed-cell-sel { background-color:color-mix(in srgb, var(--brand) 15%, var(--bg)) !important; box-shadow:inset 0 0 0 2px var(--brand); }
 .kb-rich-editor.kb-cell-select-mode td, .kb-rich-editor.kb-cell-select-mode th { cursor:cell; -webkit-user-select:none; user-select:none; }
+@media (max-width:768px) {
+  .kb-ed-toolbar { padding:4px; }
+  .kb-ed-toolbar .kb-ed-group { padding:1px 3px; max-width:100%; }
+  .kb-ed-toolbar .kb-ed-group + .kb-ed-group { border-left:0; }
+  .kb-ed-toolbar select.kb-ed-select[title="字体"] { min-width:88px; max-width:108px; }
+  .kb-ed-toolbar select.kb-ed-select[title="行间距"] { min-width:60px; }
+  .kb-ed-toolbar .btn-sm.kb-ed-btn-text { padding:0 6px; }
+  .kb-ed-tbl-ops .kb-ed-hint { display:none; }
+  .kb-ed-tbl-ops .kb-ed-lab { margin-right:1px; }
+}
 .card-body img { max-width:100%; height:auto; border-radius:6px; margin:4px 6px; display:inline-block; vertical-align:middle; }
 .card-body table, .kb-rich-editor table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
 .card-body td, .card-body th, .kb-rich-editor td, .kb-rich-editor th {
@@ -773,16 +875,29 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 }
 .card .card-body .kb-table-scroll::-webkit-scrollbar-track { background:transparent; }
 .card .card-body table:not(.kb-xls), .kb-rich-editor table:not(.kb-xls) {
+  --kbt-c: var(--ch-main, var(--brand));
+  --kbt-bc: color-mix(in srgb, var(--kbt-c) 58%, var(--divider));
+  --kbt-tbl-border: color-mix(in srgb, var(--kbt-c) 42%, var(--divider));
+  --kbt-vline: color-mix(in srgb, var(--kbt-c) 20%, var(--divider));
+  --kbt-hline: color-mix(in srgb, var(--kbt-c) 20%, var(--divider));
+  --kbt-h-bg: linear-gradient(180deg, color-mix(in srgb, var(--kbt-c) 88%, #fff) 0%, var(--kbt-c) 100%);
+  --kbt-h-fg: #fff;
+  --kbt-h-shadow: 0 1px 1px rgba(0,0,0,.09);
+  --kbt-hvline: rgba(255,255,255,.24);
+  --kbt-h-border: color-mix(in srgb, var(--kbt-c) 62%, #000);
+  --kbt-even-bg: color-mix(in srgb, var(--kbt-c) 7%, var(--bg));
+  --kbt-odd-bg: var(--bg);
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 11%, var(--bg));
   border-collapse:separate; border-spacing:0; box-sizing:border-box;
-  border:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 42%, var(--divider));
+  border:var(--kb-bw, 1px) var(--kbt-ls, solid) var(--kbt-tbl-border);
   border-radius:10px; overflow:hidden; background:var(--bg);
   font-size:14px; line-height:1.65; max-width:100%;
 }
 .card .card-body table:not(.kb-xls) td, .card .card-body table:not(.kb-xls) th,
 .kb-rich-editor table:not(.kb-xls) td, .kb-rich-editor table:not(.kb-xls) th {
   border:0;
-  border-right:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 20%, var(--divider));
-  border-bottom:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 20%, var(--divider));
+  border-right:var(--kb-bw, 1px) var(--kbt-ls, solid) var(--kbt-vline);
+  border-bottom:var(--kb-bw, 1px) var(--kbt-ls, solid) var(--kbt-hline);
   padding:8px 12px; vertical-align:middle; background-color:transparent;
   color:var(--t2); font-size:14px; line-height:1.65;
 }
@@ -793,20 +908,20 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 .kb-rich-editor table:not(.kb-xls) thead th,
 .kb-rich-editor table:not(.kb-xls) > tbody > tr:first-child > th,
 .kb-rich-editor table:not(.kb-xls):not(:has(th)) > tbody > tr:first-child > td {
-  background:linear-gradient(180deg, color-mix(in srgb, var(--ch-main, var(--brand)) 88%, #fff) 0%, var(--ch-main, var(--brand)) 100%) !important;
-  color:#fff !important; font-weight:600; text-align:center; letter-spacing:.01em;
-  border-right-color:rgba(255,255,255,.24);
-  border-bottom:1px solid color-mix(in srgb, var(--ch-main, var(--brand)) 62%, #000);
-  text-shadow:0 1px 1px rgba(0,0,0,.09);
+  background:var(--kbt-h-bg) !important;
+  color:var(--kbt-h-fg) !important; font-weight:600; text-align:center; letter-spacing:.01em;
+  border-right:var(--kb-bw, 1px) var(--kbt-ls, solid) var(--kbt-hvline);
+  border-bottom:var(--kb-bw, 1px) var(--kbt-ls, solid) var(--kbt-h-border);
+  text-shadow:var(--kbt-h-shadow);
 }
 /* 数据行：极浅主题色交替条纹 */
 .card .card-body table:not(.kb-xls) > tbody > tr:nth-child(even) > td,
 .kb-rich-editor table:not(.kb-xls) > tbody > tr:nth-child(even) > td {
-  background-color:color-mix(in srgb, var(--ch-main, var(--brand)) 7%, var(--bg));
+  background-color:var(--kbt-even-bg);
 }
 .card .card-body table:not(.kb-xls) > tbody > tr:nth-child(odd) > td,
 .kb-rich-editor table:not(.kb-xls) > tbody > tr:nth-child(odd) > td {
-  background-color:var(--bg);
+  background-color:var(--kbt-odd-bg);
 }
 /* 去重外框边线：仅保留表格外边框，避免右/下边缘出现双线 */
 .card .card-body table:not(.kb-xls) > :is(thead, tbody, tfoot) > tr > :last-child,
@@ -816,9 +931,160 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 /* 表格悬停：浅色主题行高亮，方便宽表横向对照 */
 @media (hover:hover) {
   .card .card-body table:not(.kb-xls) > tbody > tr:hover > td {
-    background-color:color-mix(in srgb, var(--ch-main, var(--brand)) 11%, var(--bg));
+    background-color:var(--kbt-hover-bg);
   }
 }
+/* ===== 可选表格样式（仿 WPS 表格样式库）：样式通过变量复用前台/编辑器/日夜间 ===== */
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="grid"] {
+  --kbt-h-bg: color-mix(in srgb, var(--kbt-c) 14%, var(--bg));
+  --kbt-h-fg: color-mix(in srgb, var(--kbt-c) 74%, var(--t1));
+  --kbt-h-shadow: none;
+  --kbt-hvline: color-mix(in srgb, var(--kbt-c) 34%, var(--divider));
+  --kbt-h-border: color-mix(in srgb, var(--kbt-c) 46%, var(--divider));
+  --kbt-even-bg: var(--bg);
+  --kbt-odd-bg: var(--bg);
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 6%, var(--bg));
+  --kbt-vline: color-mix(in srgb, var(--kbt-c) 32%, var(--divider));
+  --kbt-hline: color-mix(in srgb, var(--kbt-c) 32%, var(--divider));
+  --kbt-tbl-border: color-mix(in srgb, var(--kbt-c) 52%, var(--divider));
+  border-radius:8px;
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="header"] {
+  --kbt-even-bg: var(--bg);
+  --kbt-odd-bg: var(--bg);
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 6%, var(--bg));
+  --kbt-vline: transparent;
+  --kbt-hvline: transparent;
+  --kbt-hline: color-mix(in srgb, var(--kbt-c) 24%, var(--divider));
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="striped"] {
+  --kbt-h-bg: color-mix(in srgb, var(--kbt-c) 17%, var(--bg));
+  --kbt-h-fg: color-mix(in srgb, var(--kbt-c) 78%, var(--t1));
+  --kbt-h-shadow: none;
+  --kbt-hvline: transparent;
+  --kbt-h-border: color-mix(in srgb, var(--kbt-c) 42%, var(--divider));
+  --kbt-odd-bg: var(--bg);
+  --kbt-even-bg: color-mix(in srgb, var(--kbt-c) 10%, var(--bg));
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 14%, var(--bg));
+  --kbt-vline: color-mix(in srgb, var(--kbt-c) 18%, var(--divider));
+  --kbt-hline: color-mix(in srgb, var(--kbt-c) 22%, var(--divider));
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="soft"] {
+  --kbt-h-bg: color-mix(in srgb, var(--kbt-c) 22%, var(--bg));
+  --kbt-h-fg: color-mix(in srgb, var(--kbt-c) 80%, var(--t1));
+  --kbt-h-shadow: none;
+  --kbt-hvline: color-mix(in srgb, var(--kbt-c) 24%, transparent);
+  --kbt-h-border: color-mix(in srgb, var(--kbt-c) 45%, var(--divider));
+  --kbt-odd-bg: color-mix(in srgb, var(--kbt-c) 4%, var(--bg));
+  --kbt-even-bg: color-mix(in srgb, var(--kbt-c) 9%, var(--bg));
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 13%, var(--bg));
+  --kbt-vline: color-mix(in srgb, var(--kbt-c) 18%, var(--divider));
+  --kbt-hline: color-mix(in srgb, var(--kbt-c) 22%, var(--divider));
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="firstcol"] {
+  --kbt-even-bg: var(--bg);
+  --kbt-odd-bg: var(--bg);
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 6%, var(--bg));
+  --kbt-vline: color-mix(in srgb, var(--kbt-c) 20%, var(--divider));
+  --kbt-hline: color-mix(in srgb, var(--kbt-c) 20%, var(--divider));
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="firstcol"] > tbody > tr > td:first-child {
+  background-color:color-mix(in srgb, var(--kbt-c) 10%, var(--bg)) !important;
+  color:color-mix(in srgb, var(--kbt-c) 78%, var(--t1));
+  font-weight:600;
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="three"] {
+  --kbt-h-bg: transparent;
+  --kbt-h-fg: var(--t1);
+  --kbt-h-shadow: none;
+  --kbt-hvline: transparent;
+  --kbt-h-border: var(--kbt-c);
+  --kbt-vline: transparent;
+  --kbt-hline: transparent;
+  --kbt-even-bg: transparent;
+  --kbt-odd-bg: transparent;
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 5%, var(--bg));
+  border-radius:0;
+  border-top:calc(var(--kb-bw, 1px) * 2) var(--kbt-ls, solid) var(--kbt-c);
+  border-bottom:calc(var(--kb-bw, 1px) * 2) var(--kbt-ls, solid) var(--kbt-c);
+  border-left-color:transparent; border-right-color:transparent;
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="three"] thead th,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="three"] > tbody > tr:first-child > th,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="three"]:not(:has(th)) > tbody > tr:first-child > td {
+  border-bottom-width:calc(var(--kb-bw, 1px) * 1.5);
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-style="minimal"] {
+  --kbt-h-bg: var(--bg);
+  --kbt-h-fg: var(--t1);
+  --kbt-h-shadow: none;
+  --kbt-hvline: color-mix(in srgb, var(--kbt-c) 22%, var(--divider));
+  --kbt-h-border: color-mix(in srgb, var(--kbt-c) 42%, var(--divider));
+  --kbt-even-bg: var(--bg);
+  --kbt-odd-bg: var(--bg);
+  --kbt-hover-bg: color-mix(in srgb, var(--kbt-c) 5%, var(--bg));
+  --kbt-vline: color-mix(in srgb, var(--kbt-c) 16%, var(--divider));
+  --kbt-hline: color-mix(in srgb, var(--kbt-c) 16%, var(--divider));
+  --kbt-tbl-border: color-mix(in srgb, var(--kbt-c) 34%, var(--divider));
+  border-radius:6px;
+}
+/* 线条样式（实线 / 虚线 / 点线 / 双线） */
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-line="solid"] { --kbt-ls: solid; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-line="dashed"] { --kbt-ls: dashed; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-line="dotted"] { --kbt-ls: dotted; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-line="double"] { --kbt-ls: double; }
+/* 表格边框位置（无框线 / 所有框线 / 外侧 / 粗匣 / 上下左右 / 内部线） */
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border] {
+  /* 覆盖 Word 导入表格残留的内联 border-style:none / border-width:medium，让编辑器里也能立即看到自定义边框 */
+  border-style:var(--kbt-ls, solid) !important;
+  border-width:var(--kb-bw, 1px) !important;
+  border-color:var(--kbt-bc) !important;
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border] td,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border] th {
+  border-color:var(--kbt-bc) !important;
+  border-top-width:0 !important; border-left-width:0 !important;
+  border-right-width:var(--kb-bw, 1px) !important;
+  border-bottom-width:var(--kb-bw, 1px) !important;
+  border-style:var(--kbt-ls, solid) !important;
+}
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="none"] { border-color:transparent !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="none"] td,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="none"] th { border-color:transparent !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="outer"] td,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="outer"] th { border-color:transparent !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="thick"] { border-width:calc(var(--kb-bw, 1px) * 2.2) !important; border-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="thick"] td,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="thick"] th { border-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="top"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="bottom"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="left"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="right"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="horiz"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-h"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-v"] { border-color:transparent !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="top"] { border-top-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="bottom"] { border-bottom-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="left"] { border-left-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="right"] { border-right-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="horiz"] { border-top-color:var(--kbt-bc) !important; border-bottom-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="top"] td, :is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="top"] th,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="bottom"] td, :is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="bottom"] th,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="left"] td, :is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="left"] th,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="right"] td, :is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="right"] th { border-color:transparent !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="horiz"] td,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="horiz"] th { border-left-color:transparent !important; border-right-color:transparent !important; border-top-color:transparent !important; border-bottom-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-h"] td,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-h"] th { border-left-color:transparent !important; border-right-color:transparent !important; border-top-color:transparent !important; border-bottom-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-h"] > :is(thead, tbody, tfoot):last-child > tr:last-child > * { border-bottom-color:transparent !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-v"] td,
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-v"] th { border-top-color:transparent !important; border-bottom-color:transparent !important; border-left-color:transparent !important; border-right-color:var(--kbt-bc) !important; }
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls)[data-kbt-border="inside-v"] > :is(thead, tbody, tfoot) > tr > :last-child { border-right-color:transparent !important; }
+/* 关闭自动换行：仅所选单元格单行显示（单元格内换行仍保留 <br> 效果） */
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls) td[style*="white-space:nowrap"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls) th[style*="white-space:nowrap"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls) td[style*="white-space: nowrap"],
+:is(.card .card-body, .kb-rich-editor) table:not(.kb-xls) th[style*="white-space: nowrap"] { white-space:nowrap !important; word-break:normal !important; overflow-wrap:normal !important; }
 /* 编辑器里表格选中态优先于表头/条纹样式，保证批量选中清晰可见（含首行表头） */
 .kb-rich-editor table:not(.kb-xls) td.kb-ed-cell-sel,
 .kb-rich-editor table:not(.kb-xls) th.kb-ed-cell-sel,
@@ -843,21 +1109,21 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
 .sub-toc a.on { color:var(--ch-main, var(--brand)); border-left-color:var(--ch-main, var(--brand)); }
 .sub-toc a.on .num { color:var(--ch-main, var(--brand)); }
 /* ===== 可选：章节多彩填充（给条目内容框铺一层很浅的章节主题色，保留重要程度语义色） ===== */
-html.kb-multicolor .card { background:color-mix(in srgb, var(--ch-main, var(--brand)) 6%, var(--bg)); }
-html.kb-multicolor .card:hover { background:color-mix(in srgb, var(--ch-main, var(--brand)) 9%, var(--bg)); }
+html.kb-multicolor .card { background:color-mix(in srgb, var(--ch-main, var(--brand)) 10%, var(--bg)); }
+html.kb-multicolor .card:hover { background:color-mix(in srgb, var(--ch-main, var(--brand)) 14%, var(--bg)); }
 html.kb-multicolor .card[data-level]:not([data-level="normal"]) {
-  background:color-mix(in srgb, var(--lvl-color, var(--red)) 7%, color-mix(in srgb, var(--ch-main, var(--brand)) 6%, var(--bg)));
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 8%, color-mix(in srgb, var(--ch-main, var(--brand)) 10%, var(--bg)));
 }
 html.kb-multicolor .card[data-level]:not([data-level="normal"]):hover {
-  background:color-mix(in srgb, var(--lvl-color, var(--red)) 11%, color-mix(in srgb, var(--ch-main, var(--brand)) 8%, var(--bg)));
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 11%, color-mix(in srgb, var(--ch-main, var(--brand)) 13%, var(--bg)));
 }
-html.dark.kb-multicolor .card { background:color-mix(in srgb, var(--ch-main, var(--brand)) 13%, var(--bg)); }
-html.dark.kb-multicolor .card:hover { background:color-mix(in srgb, var(--ch-main, var(--brand)) 18%, var(--bg)); }
+html.dark.kb-multicolor .card { background:color-mix(in srgb, var(--ch-main, var(--brand)) 18%, var(--bg)); }
+html.dark.kb-multicolor .card:hover { background:color-mix(in srgb, var(--ch-main, var(--brand)) 24%, var(--bg)); }
 html.dark.kb-multicolor .card[data-level]:not([data-level="normal"]) {
-  background:color-mix(in srgb, var(--lvl-color, var(--red)) 16%, color-mix(in srgb, var(--ch-main, var(--brand)) 11%, var(--bg)));
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 18%, color-mix(in srgb, var(--ch-main, var(--brand)) 15%, var(--bg)));
 }
 html.dark.kb-multicolor .card[data-level]:not([data-level="normal"]):hover {
-  background:color-mix(in srgb, var(--lvl-color, var(--red)) 21%, color-mix(in srgb, var(--ch-main, var(--brand)) 14%, var(--bg)));
+  background:color-mix(in srgb, var(--lvl-color, var(--red)) 23%, color-mix(in srgb, var(--ch-main, var(--brand)) 20%, var(--bg)));
 }
 .card-body pre, .kb-rich-editor pre { background:var(--bg-alt); border:1px solid var(--hairline); border-radius:10px; padding:12px 14px; overflow:auto; font-family:var(--font-mono); font-size:13px; line-height:1.65; margin:12px 0; }
 .card-body code { font-family:var(--font-mono); font-size:.92em; background:var(--bg-mute); border-radius:4px; padding:1px 5px; }
@@ -1157,6 +1423,7 @@ html.dark .kb-fav.active { color:var(--yellow); }
 
 <div id="kbColorPop" class="kb-color-pop"></div>
 <div id="kbFormulaPop" class="kb-formula-pop"></div>
+<div id="kbEdPop" class="kb-ed-pop"></div>
 <div class="toast" id="toast"></div>
 
 <script>window.__KB_EMBEDDED_DATA__={"bookTitle":"Pack设计规范-V1.5","bookDesc":"在这里查看储能Pack设计规范、操作规范和常见问题解答。","adminPassHash":"35f08677bf5d6aae3c6065901be987911458ed47215d779347a0cf6ac92a820c","chapters":[{"id":"ch1","title":"入职指南","items":[{"id":"i11","title":"公司组织架构","level":"normal","tags":["入门","组织"],"content":"\u003cp>公司设有研发中心、生产制造中心、质量管理部、供应链部、市场营销部和职能支持部门。\u003c/p>\u003cp>新员工入职后由部门主管介绍本部门架构和主要职责。\u003c/p>   https://sspai.com/?utm_source=wetab.link","updatedAt":"2026-11-10T03:21:33.568Z"},{"id":"i12","title":"办公系统使用","level":"important","tags":["工具","系统"],"content":"\u003cp>日常办公主要使用以下系统：\u003c/p>\u003cul>\u003cli>飞书：内部沟通、审批流程、文档协作\u003c/li>\u003cli>OA系统：请假、报销、考勤查询\u003c/li>\u003cli>知识库：技术文档、SOP、培训资料\u003c/li>\u003c/ul>"}]},{"id":"ch2","title":"产品与技术基础","items":[{"id":"i21","title":"储能PACK系统概述","level":"important","tags":["产品","储能"],"content":"\u003cp>储能PACK是储能系统的核心单元，由电芯、BMS、热管理系统、结构件和电气连接系统组成。\u003c/p>\u003cp>我们主要生产588Ah和648Ah电芯对应的标准PACK产品，应用于工商业储能和大储场景。\u003c/p>\u003cp>参考：\u003ca href=\"https://www.zhihu.com/topic/19813432\" target=\"_blank\">储能系统入门\u003c/a>\u003c/p>"},{"id":"i22","title":"高压安全注意事项","level":"warning","tags":["安全","高压"],"content":"\u003cp>储能系统涉及高压直流电，操作时必须遵守以下安全规范：\u003c/p>\u003col>\u003cli>操作前必须断电并验电\u003c/li>\u003cli>佩戴绝缘手套和护目镜\u003c/li>\u003cli>高压区域两人以上方可作业\u003c/li>\u003c/ol>"}]},{"id":"ch3","title":"常用操作流程","items":[{"id":"i31","title":"物料请购流程","level":"normal","tags":["流程","采购"],"content":"\u003cp>1. 在OA系统提交请购申请，注明物料编码、数量、需求日期\u003c/p>\u003cp>2. 部门主管审批\u003c/p>\u003cp>3. 采购部询价比价\u003c/p>\u003cp>4. 下单跟进到货\u003c/p>"}]}],"attachmentsMeta":[]};window.__KB_EMBEDDED_ATTACHMENTS__={};</script>
@@ -2084,7 +2351,7 @@ function insertAttachmentIntoEditor(input) {
   };
   reader.readAsDataURL(file);
 }
-function closeModal() { if(window.kbClearColorPending) window.kbClearColorPending(); if(window.kbEdHistTeardown) window.kbEdHistTeardown(); document.getElementById('modalMask').classList.remove('active'); document.getElementById('modalBox').classList.remove('modal-wide'); }
+function closeModal() { if(window.kbClearColorPending) window.kbClearColorPending(); if(window.kbEdPopClose) window.kbEdPopClose(); if(window.kbEdHistTeardown) window.kbEdHistTeardown(); document.getElementById('modalMask').classList.remove('active'); document.getElementById('modalBox').classList.remove('modal-wide'); }
 function kbInitSideResizers() {
   var root = document.documentElement;
   try {
@@ -2194,7 +2461,7 @@ kbInitSideResizers();
   function kbSafeInlineStyle(tag, v) {
     const allowTags = ['SPAN','P','DIV','TD','TH','LI','H1','H2','H3','H4','H5','H6','TABLE','TR','COL','COLGROUP','CAPTION'];
     if (!allowTags.includes(tag)) return null;
-    const fontWhitelist = ['microsoft yahei','simsun','fangsong','simhei','times new roman','arial','sans-serif','serif','monospace','songti','heiti','fangsong_gb2312'];
+    const fontWhitelist = ['microsoft yahei','simsun','fangsong','simhei','times new roman','arial','sans-serif','serif','monospace','songti','heiti','fangsong_gb2312','dengxian','kaiti','stkaiti','stzhongsong','stfangsong','youyuan','lisu','source han sans sc','noto sans sc','source han serif sc','noto serif sc','lxgw wenkai','pingfang sc','georgia','calibri','cambria','verdana','consolas','system-ui'];
     const colorRe = /^(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*[0-9.]+\s*\)|[a-zA-Z]+)$/;
     const sizeRe = /^\d+(?:\.\d+)?(px|%|em)$/;
     const decls = String(v||'').split(';').map(s => s.trim()).filter(Boolean);
@@ -2211,8 +2478,9 @@ kbInitSideResizers();
         const rawNames = val.split(',').map(x => x.trim()).filter(Boolean);
         const names = rawNames.map(x => x.replace(/^["']|["']$/g, '').toLowerCase());
         if (names.length && names.every(n => fontWhitelist.includes(n))) {
-          /* 全文西文（英文 / 数字 / 罗马符号）统一 Times New Roman，其余字体只作为中文回落 */
-          out.push('font-family:' + (names.includes('times new roman') ? rawNames.join(', ') : '"Times New Roman", ' + rawNames.join(', ')));
+          /* 中文字体族下西文默认仍用 Times New Roman；但用户明确选择西文字体时按所选字体渲染 */
+          const westernPick = ['arial','georgia','calibri','cambria','verdana','consolas'].some(n => names.includes(n));
+          out.push('font-family:' + ((names.includes('times new roman') || westernPick) ? rawNames.join(', ') : '"Times New Roman", ' + rawNames.join(', ')));
         }
       }
       /* 表格排版：列宽、行高、单元格对齐、线宽（含 Word 导入的固定布局表） */
@@ -2225,6 +2493,11 @@ kbInitSideResizers();
       else if ((prop === 'margin-left' || prop === 'margin-right') && tag === 'TABLE' && /^(auto|\d+(?:\.\d+)?(px|%))$/.test(val)) { out.push(prop + ':' + val); }
       else if ((prop === 'margin-top' || prop === 'margin-bottom') && tag === 'TABLE' && /^\d+(?:\.\d+)?(px|em)$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === '--kb-bw' && tag === 'TABLE' && /^\d+(?:\.\d+)?(?:px|em)$/.test(val)) { out.push(prop + ':' + val); }
+      /* 表格自定义主题色 / 边框线色（由表格样式与边框面板写入） */
+      else if (prop === '--kbt-c' && tag === 'TABLE' && colorRe.test(val)) { out.push(prop + ':' + val); }
+      else if (prop === '--kbt-bc' && tag === 'TABLE' && colorRe.test(val)) { out.push(prop + ':' + val); }
+      /* 关闭自动换行（单行显示） */
+      else if (prop === 'white-space' && (tag === 'TD' || tag === 'TH') && /^(normal|nowrap|pre-wrap)$/.test(val)) { out.push(prop + ':' + val); }
       /* 段落左右缩进：用于让公式等段落在页面内任意摆放 */
       else if ((prop === 'margin-left' || prop === 'margin-right') && tag === 'P' && /^\d+(?:\.\d+)?(px|%)$/.test(val)) { out.push(prop + ':' + val); }
       else if (prop === 'text-indent' && tag === 'P' && /^-?\d+(?:\.\d+)?(px|em)$/.test(val)) { out.push(prop + ':' + val); }
@@ -2385,6 +2658,9 @@ kbInitSideResizers();
             /* controlled local attachment reference */
           } else if (n === 'data-latex') {
             if (v.length > 2000) el.removeAttribute(attr.name);
+          } else if (/^data-kbt-(style|border|line)$/.test(n)) {
+            /* 表格样式/边框位置/线型：仅允许受控枚举值 */
+            if (!/^[a-z-]{1,20}$/.test(v)) el.removeAttribute(attr.name);
           } else if (n === 'class' && !/^([\w -]{1,100})$/.test(v)) {
             el.removeAttribute(attr.name);
           } else if (!(keepBasic || n === 'href' && tag === 'A' || n === 'src' && tag === 'IMG' || n === 'target' && tag === 'A' || n === 'class' || n === 'data-latex' || n === 'data-kb-attachment' || n === 'data-kb-attachment-image')) {
@@ -3488,6 +3764,7 @@ kbInitSideResizers();
     root.innerHTML=entry.html;
     if(kbEdObserver) kbEdObserver.observe(root, KB_ED_OBS_CFG);
     kbEdHistIdx=index;
+    if(window.kbEdPopClose) window.kbEdPopClose();
     kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; kbCellDraft=null; kbEdSelectedImg=null;
     if(window.kbTableClearSel) window.kbTableClearSel();
     const imgOps=document.getElementById('kbEdImgOps'); if(imgOps) imgOps.style.display='none';
@@ -3730,12 +4007,33 @@ kbInitSideResizers();
     if(!count){ toastMsg('选中内容里没有西文/数字/符号，中文不受该西文字体影响'); return false; }
     return true;
   }
+  const KB_FONT_SIZES = [9,10,10.5,11,12,14,16,18,20,22,24,26,28,32,36,42,48,56,64,72];
   window.kbEdFontFamily=function(v, latinOnly){
     if(!v) return;
     if(latinOnly){ kbEdWrapWesternOnly(v); }
     else { kbEdApplyStyle('font-family:"Times New Roman", '+v); }
   };
   window.kbEdFontSize=function(v){ if(v) kbEdApplyStyle('font-size:'+v); };
+  /* 增大 / 减小字号（WPS 的 A+ / A-）：以当前文字计算字号为基准，在预设字号档位中取相邻一档 */
+  window.kbEdFontStep=function(dir){
+    if(!kbEdRestoreSelection()){ toastMsg('请先选中要调整字号的文字'); return; }
+    const sel=window.getSelection(); if(!sel || !sel.rangeCount) return;
+    const root=kbEdRoot(); if(!root) return;
+    let node=sel.getRangeAt(0).startContainer;
+    let el=node && node.nodeType===3 ? node.parentElement : node;
+    if(!el || !root.contains(el)) el=root;
+    const cur=parseFloat(getComputedStyle(el).fontSize)||15;
+    let target;
+    if(dir>0){
+      target=KB_FONT_SIZES.find(function(s){ return s>cur+0.2; });
+      if(!target) target=KB_FONT_SIZES[KB_FONT_SIZES.length-1];
+    } else {
+      const lower=KB_FONT_SIZES.filter(function(s){ return s<cur-0.2; });
+      target=lower.length ? lower[lower.length-1] : KB_FONT_SIZES[0];
+    }
+    kbEdWrapSelected('font-size', target+'px');
+    toastMsg('字号 '+target+' px');
+  };
   const KB_HILITE_COLORS = ['#d94848','#ed7d31','#ffd966','#70ad47','#4472c4','#203864','#7030a0','#f4b6c2','#c00000','#833c00','#7f6000','#00b0f0','#ffffff','#bfbfbf','#595959','#000000'];
   const KB_TEXT_COLORS = ['#000000','#c00000','#ed7d31','#ffc000','#70ad47','#4472c4','#7030a0','#595959','#d94848','#ffd966','#203864','#f4b6c2','#833c00','#7f6000','#00b0f0','#ffffff'];
   function kbColorPopEl(){ return document.getElementById('kbColorPop'); }
@@ -3969,21 +4267,25 @@ kbInitSideResizers();
     if(!a || !b) return b ? [b] : [];
     const ta=a.closest('table'), tb=b.closest('table');
     if(!ta || ta!==tb) return [b];
-    const r1=a.parentElement.rowIndex, r2=b.parentElement.rowIndex;
-    const c1=a.cellIndex, c2=b.cellIndex;
-    const out=[];
-    [...ta.rows].forEach(r=>{
-      if(r.rowIndex<Math.min(r1,r2) || r.rowIndex>Math.max(r1,r2)) return;
-      [...r.cells].forEach(c=>{
-        if(c.cellIndex>=Math.min(c1,c2) && c.cellIndex<=Math.max(c1,c2)) out.push(c);
-      });
-    });
+    const m=kbTableMatrix(ta); const pa=m.byCell.get(a), pb=m.byCell.get(b);
+    if(!pa || !pb) return [b];
+    const r1=Math.min(pa.r,pb.r), r2=Math.max(pa.r+pa.rs-1,pb.r+pb.rs-1);
+    const c1=Math.min(pa.c,pb.c), c2=Math.max(pa.c+pa.cs-1,pb.c+pb.cs-1);
+    const out=[]; const seen=new Set();
+    for(let r=r1;r<=r2;r++){
+      const g=m.grid[r]||[];
+      for(let c=c1;c<=c2;c++){
+        const s=g[c];
+        if(s && !seen.has(s.cell)){ seen.add(s.cell); out.push(s.cell); }
+      }
+    }
     return out.length ? out : [b];
   }
   window.kbTblSync=function(){
     const box=document.getElementById('kbTableOps'); if(!box) return;
     const ctx=kbTblCtx();
     if(ctx) kbCurCell=ctx.cell;
+    else if(typeof window.kbEdPopClose==='function') window.kbEdPopClose();
     box.style.display = ctx ? 'inline-flex' : 'none';
     if(ctx){
       const valid=kbCellSel.filter(c=>c && c.isConnected && ctx.table.contains(c));
@@ -4009,53 +4311,116 @@ kbInitSideResizers();
     }
     return false;
   }
-  /* 读取表格当前渲染出的各列宽度（像素），供列宽调整/拖拽前固化所有列 */
-  function kbTableColWidths(tb){
-    if(!tb || !tb.rows || !tb.rows.length) return [];
-    let best=null;
-    [...tb.rows].forEach(function(r){
-      const cs=[...r.cells]; if(!cs.length) return;
-      if(cs.some(function(c){ return c.colSpan>1; })) return;
-      if(!best || cs.length>best.length) best=cs;
-    });
-    if(!best) best=[...tb.rows[0].cells];
-    return best.map(function(c){ return Math.max(20, Math.round(c.getBoundingClientRect().width)); });
-  }
-  /* 应用各列宽度：用像素 colgroup 替代原有百分比列宽，表格总宽=各列之和，未调整的列保持原宽 */
-  function kbTableApplyColWidths(tb, widths){
-    if(!tb || !widths || !widths.length) return;
-    [...tb.children].forEach(function(ch){ if(ch.tagName==='COLGROUP') ch.remove(); });
-    const cg=document.createElement('colgroup');
-    widths.forEach(function(w){ const col=document.createElement('col'); if(w>0) col.style.width=w+'px'; cg.appendChild(col); });
-    tb.insertBefore(cg, tb.firstChild);
-    tb.style.tableLayout='fixed';
-    [...tb.rows].forEach(function(r){
-      [...r.cells].forEach(function(c){
-        if(c.colSpan>1){ c.style.removeProperty('width'); return; }
-        const idx=c.cellIndex;
-        if(idx>=0 && idx<widths.length) c.style.width=widths[idx]+'px';
+  /* 读取表格网格结构（处理 colspan / rowspan），同时给出每个单元格左上角位置和表格总列数 */
+  function kbTableMatrix(tb){
+    const rows=tb && tb.rows ? Array.from(tb.rows) : [];
+    const grid=[]; const byCell=new Map();
+    rows.forEach(function(row,r){
+      if(!grid[r]) grid[r]=[];
+      let c=0;
+      Array.from(row.cells).forEach(function(cell){
+        while(grid[r][c]) c++;
+        const cs=Math.max(1, parseInt(cell.getAttribute('colspan'),10)||cell.colSpan||1);
+        const rs=Math.max(1, parseInt(cell.getAttribute('rowspan'),10)||cell.rowSpan||1);
+        const info={cell:cell,r:r,c:c,rs:rs,cs:cs};
+        byCell.set(cell, info);
+        for(let i=0;i<rs;i++){
+          if(!grid[r+i]) grid[r+i]=[];
+          for(let j=0;j<cs;j++) grid[r+i][c+j]=info;
+        }
+        c+=cs;
       });
     });
-    const total=widths.reduce(function(a,b){ return a+(Number(b)||0); },0);
+    let ncols=0; grid.forEach(function(g){ if(g && g.length>ncols) ncols=g.length; });
+    return {rows:rows, grid:grid, byCell:byCell, ncols:ncols};
+  }
+  /* 读取表格当前各逻辑列宽度（像素），优先 colgroup；含合并单元格时按网格分摊估算 */
+  function kbTableColWidths(tb){
+    if(!tb || !tb.rows || !tb.rows.length) return [];
+    const m=kbTableMatrix(tb); const n=m.ncols; if(!n) return [];
+    const cg=Array.from(tb.children).find(function(ch){ return ch.tagName==='COLGROUP'; });
+    if(cg){
+      const cgW=Array.from(cg.children).filter(function(ch){ return ch.tagName==='COL'; }).map(function(col){ const v=parseFloat(col.style.width)||0; return v>0 ? Math.round(v) : 0; });
+      if(cgW.length===n && cgW.every(function(w){ return w>0; })) return cgW;
+    }
+    const tblW=Math.max(60, Math.round(tb.getBoundingClientRect().width));
+    const sums=new Array(n).fill(0), cnts=new Array(n).fill(0);
+    m.rows.forEach(function(row){
+      Array.from(row.cells).forEach(function(cell){
+        const pos=m.byCell.get(cell); if(!pos) return;
+        if(pos.cs===1){ sums[pos.c]+=cell.getBoundingClientRect().width; cnts[pos.c]++; }
+      });
+    });
+    m.rows.forEach(function(row){
+      Array.from(row.cells).forEach(function(cell){
+        const pos=m.byCell.get(cell); if(!pos || pos.cs<=1) return;
+        const w=cell.getBoundingClientRect().width/pos.cs;
+        for(let c=pos.c;c<pos.c+pos.cs;c++){ if(cnts[c]===0){ sums[c]+=w; cnts[c]=0.0001; } }
+      });
+    });
+    const fallback=tblW/n;
+    return Array.from({length:n}, function(_,c){
+      const v=cnts[c]>0 ? sums[c]/cnts[c] : fallback;
+      return Math.max(24, Math.round(v||fallback));
+    });
+  }
+  /* 应用各逻辑列宽度：写入 colgroup + 固定布局，表格总宽=各列之和，其余列保持原宽 */
+  function kbTableApplyColWidths(tb, widths){
+    if(!tb || !widths || !widths.length) return;
+    const m=kbTableMatrix(tb);
+    const n=Math.max(1, m.ncols || widths.length);
+    const ws=Array.from({length:n}, function(_,i){ return Math.max(20, Math.round(Number(widths[i])||0)); });
+    ws.forEach(function(w,i){ if(!w) ws[i]=80; });
+    Array.from(tb.children).forEach(function(ch){ if(ch.tagName==='COLGROUP') ch.remove(); });
+    const cg=document.createElement('colgroup');
+    ws.forEach(function(w){ const col=document.createElement('col'); col.style.width=w+'px'; cg.appendChild(col); });
+    tb.insertBefore(cg, tb.firstChild);
+    tb.style.tableLayout='fixed';
+    m.rows.forEach(function(row){
+      Array.from(row.cells).forEach(function(cell){
+        const pos=m.byCell.get(cell);
+        if(!pos || pos.cs!==1){ cell.style.removeProperty('width'); return; }
+        if(pos.c>=0 && pos.c<ws.length) cell.style.width=ws[pos.c]+'px';
+      });
+    });
+    const total=ws.reduce(function(a,b){ return a+b; },0);
     if(total>0) tb.style.width=total+'px';
+  }
+  function kbTableClearColWidths(tb){
+    Array.from(tb.children).forEach(function(ch){ if(ch.tagName==='COLGROUP') ch.remove(); });
+    Array.from(tb.querySelectorAll('td,th')).forEach(function(c){ c.style.removeProperty('width'); });
   }
   window.kbTableSetWidth=function(v){
     if(!v) return;
     const ctx=kbTblOrWarn(); if(!ctx) return;
+    if(/%$/.test(v)){
+      kbTableClearColWidths(ctx.table);
+      ctx.table.style.tableLayout='auto';
+    }
     ctx.table.style.width=v;
     if(v==='100%'){ ctx.table.style.marginLeft='0px'; ctx.table.style.marginRight='auto'; }
     else if(!ctx.table.style.marginLeft){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='auto'; }
+    kbEdHistCommit(); kbTblSync();
     toastMsg('表格宽度：'+v);
-    window.kbTblSync();
   };
   window.kbTableSetWidthPx=function(v){
     const n=parseInt(v,10); if(!n || n<120) return;
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    ctx.table.style.tableLayout='fixed';
-    ctx.table.style.width=n+'px';
-    if(!ctx.table.style.marginLeft){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='auto'; }
-    toastMsg('表格宽度：'+n+'px');
-    window.kbTblSync();
+    const tb=ctx.table;
+    const widths=kbTableColWidths(tb);
+    if(widths.length){
+      const total=widths.reduce(function(a,b){ return a+b; },0);
+      const scaled=widths.map(function(w){ return Math.max(24, Math.round(w*n/total)); });
+      let sum=scaled.reduce(function(a,b){ return a+b; },0);
+      if(sum!==n){ scaled[scaled.length-1]=Math.max(24, scaled[scaled.length-1]+(n-sum)); }
+      kbTableApplyColWidths(tb, scaled);
+    } else {
+      tb.style.tableLayout='fixed';
+      tb.style.width=n+'px';
+    }
+    if(!tb.style.marginLeft){ tb.style.marginLeft='auto'; tb.style.marginRight='auto'; }
+    kbEdHistCommit(); kbTblSync();
+    toastMsg('表格宽度：'+n+'px（各列按比例适配）');
   };
   window.kbTableAlign=function(a){
     const ctx=kbTblOrWarn(); if(!ctx) return;
@@ -4070,14 +4435,19 @@ kbInitSideResizers();
   window.kbTableSetColWidth=function(v){
     const n=parseInt(v,10); if(!n || n<20) return;
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
-    const idxs=[...new Set(cells.map(c=>c.cellIndex))];
-    if(!idxs.length) idxs.push(ctx.cell.cellIndex);
-    const widths=kbTableColWidths(ctx.table);
+    const tb=ctx.table, m=kbTableMatrix(tb);
+    const cells=kbCellSelectedList().filter(c=>tb.contains(c));
+    const idxs=new Set();
+    cells.forEach(function(c){ const p=m.byCell.get(c); if(p) for(let k=p.c;k<p.c+p.cs;k++) idxs.add(k); });
+    if(!idxs.size){ const p=m.byCell.get(ctx.cell); if(p) for(let k=p.c;k<p.c+p.cs;k++) idxs.add(k); }
+    if(!idxs.size) return;
+    const widths=kbTableColWidths(tb);
     if(!widths.length){ toastMsg('未能读取表格列宽，请先在单元格内点击'); return; }
-    idxs.forEach(function(idx){ if(idx>=0 && idx<widths.length) widths[idx]=n; });
-    kbTableApplyColWidths(ctx.table, widths);
-    toastMsg((idxs.length>1 ? '已设置 '+idxs.length+' 列' : '第 '+(idxs[0]+1)+' 列')+'宽 '+n+'px');
+    const arr=[...idxs].sort((a,b)=>a-b);
+    arr.forEach(function(idx){ if(idx>=0 && idx<widths.length) widths[idx]=n; });
+    kbTableApplyColWidths(tb, widths);
+    kbEdHistCommit(); kbTblSync();
+    toastMsg((arr.length>1 ? '已设置 '+arr.length+' 列' : '第 '+(arr[0]+1)+' 列')+'宽 '+n+'px');
   };
   window.kbTableSetRowHeight=function(v){
     const n=parseInt(v,10); if(!n || n<16) return;
@@ -4085,32 +4455,405 @@ kbInitSideResizers();
     const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
     const rows=[...new Set(cells.map(c=>c.parentElement))];
     if(!rows.length) rows.push(ctx.row);
-    rows.forEach(function(row){ row.style.height=n+'px'; [...row.cells].forEach(c=>{ c.style.height=n+'px'; }); });
+    rows.forEach(function(row){ row.style.height=n+'px'; [...row.cells].forEach(function(c){ if(c.rowSpan<=1) c.style.height=n+'px'; }); });
+    kbEdHistCommit(); kbTblSync();
     toastMsg('行高 '+n+'px');
   };
   window.kbTableSetBorder=function(v){
     if(!v) return;
     const ctx=kbTblOrWarn(); if(!ctx) return;
     ctx.table.style.setProperty('--kb-bw', v);
-    [...ctx.table.querySelectorAll('td,th')].forEach(function(c){ c.style.borderWidth='var(--kb-bw)'; });
+    [...ctx.table.querySelectorAll('td,th')].forEach(function(c){ c.style.removeProperty('border-width'); });
+    if(!ctx.table.hasAttribute('data-kbt-line')) ctx.table.setAttribute('data-kbt-line','solid');
+    kbEdHistCommit(); kbTblSync();
     toastMsg('表格线宽 '+v);
   };
+  /* ===== 表格样式 / 边框 / 合并 / 换行 ===== */
+  const KB_TBL_STYLE_LABELS = { theme:'章节主题', grid:'浅色网格', header:'标题行', striped:'斑马纹', soft:'柔和填色', firstcol:'首列强调', three:'三线表', minimal:'极简线框' };
+  const KB_TBL_PALETTE = [
+    {v:'auto', name:'跟随章节主题色'},
+    {v:'#3f4650', name:'墨黑'}, {v:'#2f6fb2', name:'海蓝'}, {v:'#c56a20', name:'暖橙'},
+    {v:'#b08a1e', name:'琥珀'}, {v:'#3b7d3f', name:'森绿'}, {v:'#1e7e82', name:'青碧'}, {v:'#b34a55', name:'绯红'}
+  ];
+  window.kbTableSetStyle=function(style){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const s=KB_TBL_STYLE_LABELS[style] ? style : 'theme';
+    if(s==='theme') ctx.table.removeAttribute('data-kbt-style'); else ctx.table.setAttribute('data-kbt-style', s);
+    kbEdHistCommit(); kbTblSync();
+    toastMsg('已应用表格样式：'+KB_TBL_STYLE_LABELS[s]);
+  };
+  window.kbTableSetThemeColor=function(color){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    if(!color || color==='auto'){ ctx.table.style.removeProperty('--kbt-c'); toastMsg('表格主题色已恢复为跟随章节'); }
+    else { ctx.table.style.setProperty('--kbt-c', color); toastMsg('已应用表格主题色'); }
+    kbEdHistCommit(); kbTblSync();
+  };
+  window.kbTableSetBorderMode=function(mode){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const ok=['none','all','outer','thick','top','bottom','left','right','horiz','inside-h','inside-v'];
+    if(!ok.includes(mode)) return;
+    ctx.table.setAttribute('data-kbt-border', mode);
+    if(!ctx.table.hasAttribute('data-kbt-line')) ctx.table.setAttribute('data-kbt-line','solid');
+    kbEdHistCommit(); kbTblSync();
+    const labels={none:'无框线',all:'所有框线',outer:'外侧框线',thick:'粗匣框线',top:'上框线',bottom:'下框线',left:'左框线',right:'右框线',horiz:'上下框线','inside-h':'内部横线','inside-v':'内部竖线'};
+    toastMsg('表格边框：'+(labels[mode]||mode));
+  };
+  window.kbTableSetLineStyle=function(ls){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const ok=['solid','dashed','dotted','double']; if(!ok.includes(ls)) ls='solid';
+    ctx.table.setAttribute('data-kbt-line', ls);
+    if(!ctx.table.hasAttribute('data-kbt-border')) ctx.table.setAttribute('data-kbt-border','all');
+    kbEdHistCommit(); kbTblSync();
+    const labels={solid:'实线',dashed:'虚线',dotted:'点线',double:'双线'};
+    toastMsg('表格线型：'+labels[ls]);
+  };
+  window.kbTableSetLineColor=function(color){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    if(!color) ctx.table.style.removeProperty('--kbt-bc'); else ctx.table.style.setProperty('--kbt-bc', color);
+    if(!ctx.table.hasAttribute('data-kbt-border')) ctx.table.setAttribute('data-kbt-border','all');
+    kbEdHistCommit(); kbTblSync();
+    toastMsg('已设置表格边框颜色');
+  };
+  window.kbTableEqualCols=function(){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const tb=ctx.table, m=kbTableMatrix(tb); if(!m.ncols) return;
+    const total=Math.max(120, Math.round(tb.getBoundingClientRect().width)||120);
+    const w=Math.max(40, Math.floor(total/m.ncols));
+    kbTableApplyColWidths(tb, new Array(m.ncols).fill(w));
+    kbEdHistCommit(); kbTblSync();
+    toastMsg('已均分各列宽度');
+  };
+  window.kbTableMerge=function(center){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const tb=ctx.table;
+    const cells=kbCellSelectedList().filter(c=>tb.contains(c));
+    if(cells.length<2){ toastMsg('请先选择两个或以上相邻单元格（按住 Shift 点击，或开启“多选”后框选）'); return; }
+    const m=kbTableMatrix(tb);
+    let r0=Infinity, r1=-1, c0=Infinity, c1=-1;
+    cells.forEach(function(c){
+      const p=m.byCell.get(c); if(!p) return;
+      r0=Math.min(r0,p.r); r1=Math.max(r1,p.r+p.rs-1);
+      c0=Math.min(c0,p.c); c1=Math.max(c1,p.c+p.cs-1);
+    });
+    if(r1<r0 || c1<c0) return;
+    /* 把已有跨行/跨列合并也纳入，保证所选区域是完整矩形 */
+    let changed=true, guard=0;
+    while(changed && guard++<20){
+      changed=false;
+      for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
+        const s=(m.grid[r]||[])[c]; if(!s) continue;
+        if(s.r<r0){ r0=s.r; changed=true; }
+        if(s.r+s.rs-1>r1){ r1=s.r+s.rs-1; changed=true; }
+        if(s.c<c0){ c0=s.c; changed=true; }
+        if(s.c+s.cs-1>c1){ c1=s.c+s.cs-1; changed=true; }
+      }
+    }
+    if(r1-r0<1 && c1-c0<1){ toastMsg('所选区域已经是单个单元格'); return; }
+    const anchorSlot=(m.grid[r0]||[])[c0];
+    if(!anchorSlot){ toastMsg('所选区域不是完整矩形，请重新框选'); return; }
+    const anchor=anchorSlot.cell;
+    const mergeCells=[]; const seen=new Set();
+    for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
+      const s=(m.grid[r]||[])[c];
+      if(s && !seen.has(s.cell)){ seen.add(s.cell); mergeCells.push(s.cell); }
+    }
+    if(mergeCells.length<2){ toastMsg('所选区域已经是单个单元格'); return; }
+    const widths=kbTableColWidths(tb);
+    const parts=[];
+    mergeCells.forEach(function(c){
+      const html=c.innerHTML.trim();
+      if(html && html!=='&nbsp;' && html.replace(/<br\s*\/?>/gi,'').replace(/&nbsp;/gi,'').trim()!=='') parts.push(html);
+    });
+    ['width','height','min-width','min-height'].forEach(function(p){ anchor.style.removeProperty(p); });
+    anchor.setAttribute('colspan', String(c1-c0+1));
+    anchor.setAttribute('rowspan', String(r1-r0+1));
+    anchor.innerHTML = parts.length ? parts.join('<br>') : '&nbsp;';
+    if(center){ anchor.style.textAlign='center'; anchor.style.verticalAlign='middle'; }
+    mergeCells.forEach(function(c){ if(c!==anchor) c.remove(); });
+    if(widths.length){
+      const nw=widths.slice(); let sum=0;
+      for(let i=c0;i<=c1;i++) sum += (nw[i]||0);
+      nw.splice(c0, c1-c0+1, Math.max(24, Math.round(sum)));
+      const m2=kbTableMatrix(tb);
+      if(nw.length===m2.ncols) kbTableApplyColWidths(tb, nw);
+    }
+    kbCurCell=anchor; kbCellAnchor=anchor; kbSetCellSel([anchor]);
+    kbEdHistCommit(); kbTblSync();
+    toastMsg(center ? '已合并并居中' : '已合并单元格');
+  };
+  function kbTableUnmergeOne(tb, cell){
+    const m=kbTableMatrix(tb); const pos=m.byCell.get(cell); if(!pos) return;
+    const cs=pos.cs, rs=pos.rs, r0=pos.r, c0=pos.c;
+    if(cs<=1 && rs<=1) return;
+    /* 先记录后续各行在 c0 列之前应插入到的参考节点 */
+    const inserts=[];
+    for(let r=r0+1;r<=r0+rs-1 && r<m.rows.length;r++){
+      const row=m.rows[r]; let ref=null;
+      for(const c of row.cells){ const p=m.byCell.get(c); if(p && p.c>c0){ ref=c; break; } }
+      inserts.push({row:row, ref:ref});
+    }
+    cell.removeAttribute('colspan'); cell.removeAttribute('rowspan');
+    cell.colSpan=1; cell.rowSpan=1;
+    let ref=cell;
+    for(let k=1;k<cs;k++){
+      const nc=document.createElement(cell.tagName.toLowerCase()); nc.innerHTML='&nbsp;';
+      ref.after(nc); ref=nc;
+    }
+    inserts.forEach(function(it){
+      for(let k=0;k<cs;k++){
+        const nc=document.createElement(cell.tagName.toLowerCase()); nc.innerHTML='&nbsp;';
+        if(it.ref) it.row.insertBefore(nc, it.ref); else it.row.appendChild(nc);
+      }
+    });
+  }
+  window.kbTableUnmerge=function(){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const tb=ctx.table;
+    const pick=kbCellSelectedList().filter(function(c){ return c && tb.contains(c) && (c.colSpan>1 || c.rowSpan>1); });
+    if(!pick.length){
+      const any=[...tb.querySelectorAll('td,th')].some(function(c){ return c.colSpan>1 || c.rowSpan>1; });
+      toastMsg(any ? '请选择要取消合并的单元格（可按住 Shift 多选）' : '当前表格没有合并单元格');
+      return;
+    }
+    let widths=kbTableColWidths(tb);
+    const m0=kbTableMatrix(tb);
+    pick.sort(function(a,b){
+      const pa=m0.byCell.get(a), pb=m0.byCell.get(b);
+      if(!pa || !pb) return 0;
+      return (pb.r-pa.r) || (pb.c-pa.c);
+    });
+    pick.forEach(function(cell){
+      const m=kbTableMatrix(tb); const pos=m.byCell.get(cell); if(!pos) return;
+      if(pos.cs<=1 && pos.rs<=1) return;
+      const cs=pos.cs;
+      kbTableUnmergeOne(tb, cell);
+      if(widths.length && cs>1){
+        const colW=Math.max(20, Math.round((widths[pos.c]||80)/cs));
+        const parts=[]; for(let k=0;k<cs;k++) parts.push(colW);
+        widths.splice(pos.c,1,...parts);
+      }
+    });
+    const mEnd=kbTableMatrix(tb);
+    if(widths.length===mEnd.ncols) kbTableApplyColWidths(tb,widths);
+    else { const rec=kbTableColWidths(tb); if(rec.length===mEnd.ncols) kbTableApplyColWidths(tb,rec); }
+    const still=pick.filter(function(c){ return c.isConnected; });
+    kbCurCell=still[0]||null; kbCellAnchor=still[0]||null; kbSetCellSel(still);
+    kbEdHistCommit(); kbTblSync();
+    toastMsg('已取消合并单元格');
+  };
+  window.kbTableCellWrap=function(force){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    let cells=kbCellSelectedList().filter(function(c){ return ctx.table.contains(c); });
+    if(!cells.length) cells=[ctx.cell];
+    let turnOff;
+    if(typeof force==='boolean') turnOff=!force;
+    else turnOff=!cells.some(function(c){ return c.style.whiteSpace==='nowrap'; });
+    cells.forEach(function(c){ if(turnOff) c.style.whiteSpace='nowrap'; else c.style.removeProperty('white-space'); });
+    kbEdHistCommit(); kbTblSync();
+    toastMsg(turnOff ? '已关闭自动换行：所选单元格内容单行显示' : '已开启自动换行：内容自动折行');
+  };
+  window.kbTableWrapState=function(){
+    const ctx=kbTblCtx(); if(!ctx) return {nowrap:false,count:0};
+    const cells=kbCellSelectedList().filter(function(c){ return ctx.table.contains(c); });
+    return { nowrap: cells.length>0 && cells.every(function(c){ return c.style.whiteSpace==='nowrap'; }), count:cells.length };
+  };
+  window.kbTableInsertLineBreak=function(){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const root=kbEdRoot(); if(!root) return;
+    root.focus();
+    const sel=window.getSelection();
+    if(!sel || !sel.rangeCount || !ctx.cell.contains(sel.anchorNode)){
+      const range=document.createRange(); range.selectNodeContents(ctx.cell); range.collapse(false);
+      sel.removeAllRanges(); sel.addRange(range);
+    }
+    let ok=false;
+    try{ ok=document.execCommand('insertLineBreak', false, null); }catch(_){}
+    if(!ok && sel && sel.rangeCount){
+      const range=sel.getRangeAt(0); range.deleteContents();
+      const br=document.createElement('br'); range.insertNode(br);
+      const sp=document.createTextNode('\u200b'); br.parentNode.insertBefore(sp, br.nextSibling);
+      range.setStart(sp,1); range.collapse(true); sel.removeAllRanges(); sel.addRange(range);
+    }
+    kbEdHistCommit(); kbTblSync();
+    toastMsg('已在单元格内换行');
+  };
+
+  /* ===== 表格下拉面板：行和列 / 合并 / 换行 / 边框 / 表格样式 / 单元格 ===== */
+  let kbEdPopState = null;
+  function kbEdPopEl(){ return document.getElementById('kbEdPop'); }
+  function kbTblResolvedColor(tb){
+    const own=(tb.style.getPropertyValue('--kbt-c')||'').trim();
+    if(own) return own;
+    try{
+      const cs=getComputedStyle(tb);
+      const v=(cs.getPropertyValue('--kbt-c')||'').trim() || (cs.getPropertyValue('--ch-main')||'').trim();
+      if(v) return v;
+    }catch(_){}
+    return '#3f6fb5';
+  }
+  function kbTblLineColorInput(tb){
+    const c=(tb.style.getPropertyValue('--kbt-bc')||'').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#5b6570';
+  }
+  function kbTblThumbHTML(){
+    let rows='';
+    for(let r=0;r<4;r++) rows+='<span class="tr"><span class="tc"></span><span class="tc"></span><span class="tc"></span></span>';
+    return '<span class="tbl-thumb">'+rows+'</span>';
+  }
+  window.kbEdPopClose=function(){
+    const el=kbEdPopEl();
+    if(el){ el.classList.remove('active'); el.innerHTML=''; el.style.left=''; el.style.top=''; }
+    document.querySelectorAll('.kb-ed-toolbar .kb-ed-dd-on').forEach(function(x){ x.classList.remove('kb-ed-dd-on'); });
+    kbEdPopState=null;
+  };
+  window.kbEdPopOpen=function(kind, btn){
+    const ctx=kbTblOrWarn(); if(!ctx) return;
+    const el=kbEdPopEl(); if(!el) return;
+    const tb=ctx.table;
+    let html='';
+    if(kind==='rows'){
+      html=`
+        <div class="pop-title">行和列</div>
+        <div class="pop-row"><label>行高</label><input id="kbPopRowH" type="number" min="16" step="4" placeholder="px"><button type="button" class="pop-mini-btn" onclick="kbTableSetRowHeight(document.getElementById('kbPopRowH').value);kbEdPopRefresh()">应用</button></div>
+        <div class="pop-row"><label>列宽</label><input id="kbPopColW" type="number" min="20" step="10" placeholder="px"><button type="button" class="pop-mini-btn" onclick="kbTableSetColWidth(document.getElementById('kbPopColW').value);kbEdPopRefresh()">应用</button></div>
+        <div class="pop-row"><label>表宽</label><select onchange="kbTableSetWidth(this.value);kbEdPopRefresh()"><option value="">按比例</option><option value="100%">100%</option><option value="95%">95%</option><option value="90%">90%</option><option value="85%">85%</option><option value="80%">80%</option><option value="75%">75%</option><option value="70%">70%</option><option value="60%">60%</option></select><input type="number" min="120" step="20" placeholder="像素" onchange="if(this.value!==''){kbTableSetWidthPx(this.value);this.value='';kbEdPopRefresh();}"></div>
+        <div class="pop-row"><label>位置</label><button type="button" class="pop-mini-btn" id="kbTblAlignLeft" onclick="kbTableAlign('left');kbEdPopRefresh()">靠左</button><button type="button" class="pop-mini-btn" id="kbTblAlignCenter" onclick="kbTableAlign('center');kbEdPopRefresh()">居中</button><button type="button" class="pop-mini-btn" id="kbTblAlignRight" onclick="kbTableAlign('right');kbEdPopRefresh()">靠右</button></div>
+        <div class="pop-section">
+          <button type="button" class="pop-item" onclick="kbTableAddRow('above');kbEdPopClose()">在上方插入行</button>
+          <button type="button" class="pop-item" onclick="kbTableAddRow('below');kbEdPopClose()">在下方插入行</button>
+          <button type="button" class="pop-item" onclick="kbTableAddCol('left');kbEdPopClose()">在左侧插入列</button>
+          <button type="button" class="pop-item" onclick="kbTableAddCol('right');kbEdPopClose()">在右侧插入列</button>
+          <button type="button" class="pop-item" onclick="kbTableDelRow();kbEdPopClose()">删除所选行</button>
+          <button type="button" class="pop-item" onclick="kbTableDelCol();kbEdPopClose()">删除所选列</button>
+          <button type="button" class="pop-item" onclick="kbTableEqualCols();kbEdPopClose()">均分各列宽度</button>
+        </div>
+        <div class="pop-hint">也可以直接拖动单元格右侧边框调列宽、下侧边框调行高，只影响当前列或当前行。</div>`;
+    } else if(kind==='merge'){
+      html=`
+        <div class="pop-title">合并单元格</div>
+        <button type="button" class="pop-item" onclick="kbTableMerge(false);kbEdPopClose()">合并单元格<span class="pop-key">保留全部内容</span></button>
+        <button type="button" class="pop-item" onclick="kbTableMerge(true);kbEdPopClose()">合并居中<span class="pop-key">合并并居中</span></button>
+        <button type="button" class="pop-item" onclick="kbTableUnmerge();kbEdPopClose()">取消合并<span class="pop-key">恢复独立单元格</span></button>
+        <div class="pop-hint">按住 Shift 点击另一个单元格，或先在“单元格”里开启“多选”再拖动框选矩形区域，然后执行合并。</div>`;
+    } else if(kind==='wrap'){
+      const st=window.kbTableWrapState();
+      html=`
+        <div class="pop-title">换行</div>
+        <button type="button" class="pop-item ${!st.nowrap?'on':''}" onclick="kbTableCellWrap();kbEdPopRefresh()"><span>自动换行</span><span class="tick">${!st.nowrap?'✓':''}</span></button>
+        <button type="button" class="pop-item" onclick="kbTableInsertLineBreak();kbEdPopClose()"><span>单元格内换行</span><span class="pop-key">Alt + Enter</span></button>
+        <div class="pop-hint">“自动换行”关闭后，所选单元格内容会保持单行显示；“单元格内换行”会在光标位置手动插入换行，不拆分单元格。</div>`;
+    } else if(kind==='cell'){
+      html=`
+        <div class="pop-title">单元格</div>
+        <div class="pop-row"><label>水平</label><button type="button" class="pop-mini-btn" onclick="kbTableCellAlign('left')">左</button><button type="button" class="pop-mini-btn" onclick="kbTableCellAlign('center')">中</button><button type="button" class="pop-mini-btn" onclick="kbTableCellAlign('right')">右</button></div>
+        <div class="pop-row"><label>垂直</label><button type="button" class="pop-mini-btn" onclick="kbTableCellVAlign('top')">顶</button><button type="button" class="pop-mini-btn" onclick="kbTableCellVAlign('middle')">中</button><button type="button" class="pop-mini-btn" onclick="kbTableCellVAlign('bottom')">底</button></div>
+        <div class="pop-row"><label>填充</label><input type="color" value="#eef4fa" title="单元格填充色" onchange="kbTableCellBg(this.value)"><button type="button" class="pop-mini-btn" onclick="kbTableCellBg('')">无填充</button></div>
+        <div class="pop-section">
+          <button type="button" class="pop-item" onclick="kbTableToggleSelectMode();kbEdPopClose()">多选单元格（拖动框选）</button>
+          <button type="button" class="pop-item" onclick="kbTableSelectAllCells();kbEdPopClose()">全选当前表格</button>
+        </div>
+        <div class="pop-hint">对齐与填充作用于当前选中的单元格；按住 Shift 点击或在多选模式下拖动，可一次设置多个单元格。</div>`;
+    } else if(kind==='border'){
+      const curMode=tb.getAttribute('data-kbt-border')||'all';
+      const curLs=tb.getAttribute('data-kbt-line')||'solid';
+      const curBw=(tb.style.getPropertyValue('--kb-bw')||'1px').trim();
+      const curBc=kbTblLineColorInput(tb);
+      const modes=[['all','所有框线'],['outer','外侧框线'],['thick','粗匣框线'],['none','无框线'],['top','上框线'],['bottom','下框线'],['left','左框线'],['right','右框线'],['horiz','上下框线'],['inside-h','内部横线'],['inside-v','内部竖线']];
+      const modeHtml=modes.map(function(m){
+        const on=curMode===m[0];
+        return `<button type="button" class="pop-item ${on?'on':''}" onclick="kbTableSetBorderMode('${m[0]}');kbEdPopRefresh()"><span>${m[1]}</span>${on?'<span class="tick">✓</span>':''}</button>`;
+      }).join('');
+      const bwOpt=(v,l)=>`<option value="${v}" ${curBw===v?'selected':''}>${l}</option>`;
+      const lsOpt=(v,l)=>`<option value="${v}" ${curLs===v?'selected':''}>${l}</option>`;
+      html=`
+        <div class="pop-title">表格边框</div>
+        <div class="pop-row"><label>线型</label><select onchange="kbTableSetLineStyle(this.value);kbEdPopRefresh()">${lsOpt('solid','实线')}${lsOpt('dashed','虚线')}${lsOpt('dotted','点线')}${lsOpt('double','双线')}</select></div>
+        <div class="pop-row"><label>颜色</label><input type="color" value="${curBc}" onchange="kbTableSetLineColor(this.value);kbEdPopRefresh()"><button type="button" class="pop-mini-btn" onclick="kbTableSetLineColor('');kbEdPopRefresh()">恢复默认</button></div>
+        <div class="pop-row"><label>线宽</label><select onchange="kbTableSetBorder(this.value);kbEdPopRefresh()"><option value="">线宽</option>${bwOpt('0.5px','0.5 px')}${bwOpt('1px','1 px')}${bwOpt('1.5px','1.5 px')}${bwOpt('2px','2 px')}${bwOpt('3px','3 px')}</select></div>
+        <div class="pop-section"><div class="pop-grid2">${modeHtml}</div></div>
+        <div class="pop-hint">边框、线型和颜色只作用于当前表格，前台阅读页会保持同样效果。</div>`;
+    } else if(kind==='style'){
+      const curStyle=tb.getAttribute('data-kbt-style')||'theme';
+      const curColor=kbTblResolvedColor(tb);
+      const own=(tb.style.getPropertyValue('--kbt-c')||'').trim().toLowerCase();
+      const dots=KB_TBL_PALETTE.map(function(p){
+        const isAuto=p.v==='auto';
+        const on=isAuto ? !own : own===p.v.toLowerCase();
+        const bg=isAuto ? 'background:conic-gradient(#3f4650,#2f6fb2,#c56a20,#b08a1e,#3b7d3f,#1e7e82,#b34a55,#3f4650)' : ('background:'+p.v);
+        return `<button type="button" class="tbl-pal-dot ${on?'on':''}" style="${bg}" title="${p.name}" aria-label="${p.name}" onclick="kbTableSetThemeColor('${p.v}');kbEdPopRefresh()"></button>`;
+      }).join('');
+      const cards=Object.keys(KB_TBL_STYLE_LABELS).map(function(key){
+        const on=curStyle===key;
+        return `<button type="button" class="tbl-style-card ${on?'on':''}" data-ts="${key}" style="--tc:${kbEsc(curColor)}" title="${KB_TBL_STYLE_LABELS[key]}" onclick="kbTableSetStyle('${key}');kbEdPopRefresh()">${kbTblThumbHTML()}<span class="ts-name">${KB_TBL_STYLE_LABELS[key]}</span></button>`;
+      }).join('');
+      html=`
+        <div class="tbl-style-panel" style="--tc:${kbEsc(curColor)}">
+          <div class="pop-title">表格样式</div>
+          <div class="tbl-style-palette"><span class="pop-label">主题颜色</span>${dots}</div>
+          <div class="tbl-style-grid">${cards}</div>
+          <div class="pop-hint">“跟随章节”会随当前章节主题自动变色；选择其他颜色只影响这张表格。边框粗细、线型和颜色可在“边框”里继续调整。</div>
+        </div>`;
+    }
+    if(!html) return;
+    el.innerHTML=html;
+    el.classList.add('active');
+    document.querySelectorAll('.kb-ed-toolbar .kb-ed-dd-on').forEach(function(x){ x.classList.remove('kb-ed-dd-on'); });
+    if(btn) btn.classList.add('kb-ed-dd-on');
+    kbEdPopState={ kind:kind, btn:btn||null };
+    if(btn && btn.getBoundingClientRect){
+      const r=btn.getBoundingClientRect();
+      el.style.left='0px'; el.style.top='0px';
+      const w=el.offsetWidth, h=el.offsetHeight;
+      let left=Math.min(r.left, window.innerWidth-w-8); left=Math.max(8, left);
+      let top=r.bottom+4;
+      if(top+h>window.innerHeight-8) top=Math.max(8, r.top-h-4);
+      el.style.left=Math.round(left)+'px'; el.style.top=Math.round(top)+'px';
+    }
+  };
+  window.kbEdPopRefresh=function(){
+    if(!kbEdPopState) return;
+    const st=kbEdPopState, btn=st.btn;
+    const el=kbEdPopEl(); if(el){ el.classList.remove('active'); el.innerHTML=''; }
+    document.querySelectorAll('.kb-ed-toolbar .kb-ed-dd-on').forEach(function(x){ x.classList.remove('kb-ed-dd-on'); });
+    window.kbEdPopOpen(st.kind, btn);
+  };
+  document.addEventListener('mousedown', function(e){
+    const pop=kbEdPopEl();
+    if(!pop || !pop.classList.contains('active')) return;
+    if(pop.contains(e.target)){
+      /* 点击面板按钮时不要抢走正文选区/光标 */
+      if(e.target.closest && e.target.closest('button')) e.preventDefault();
+      return;
+    }
+    if(e.target.closest && e.target.closest('#kbTableOps')) return;
+    window.kbEdPopClose();
+  }, true);
+  document.addEventListener('scroll', function(e){
+    const pop=kbEdPopEl();
+    if(!pop || !pop.classList.contains('active')) return;
+    if(pop.contains(e.target)) return;
+    window.kbEdPopClose();
+  }, true);
+  window.addEventListener('resize', function(){ if(window.kbEdPopClose) window.kbEdPopClose(); });
   window.kbTableCellAlign=function(a){
     const ctx=kbTblOrWarn(); if(!ctx) return;
     const cells=kbCellSelectedList();
     cells.forEach(c=>{ c.style.textAlign=a; });
+    kbEdHistCommit();
     toastMsg(cells.length>1 ? '已设置 '+cells.length+' 个单元格水平对齐' : '单元格对齐已修改');
   };
   window.kbTableCellVAlign=function(a){
     const ctx=kbTblOrWarn(); if(!ctx) return;
     const cells=kbCellSelectedList();
     cells.forEach(c=>{ c.style.verticalAlign=a; });
+    kbEdHistCommit();
     toastMsg(cells.length>1 ? '已设置 '+cells.length+' 个单元格垂直对齐' : '单元格垂直对齐已修改');
   };
   window.kbTableCellBg=function(color){
     const ctx=kbTblOrWarn(); if(!ctx) return;
     const cells=kbCellSelectedList();
     cells.forEach(c=>{ if(color) c.style.backgroundColor=color; else c.style.removeProperty('background-color'); });
+    kbEdHistCommit();
     toastMsg(color ? '已填充 '+cells.length+' 个单元格' : '已清除所选单元格填充色');
   };
   window.kbTableToggleSelectMode=function(){
@@ -4128,51 +4871,106 @@ kbInitSideResizers();
     toastMsg('已全选 '+kbCellSel.length+' 个单元格');
   };
   window.kbTableClearSel=function(){ kbSetCellSel([]); };
-  window.kbTableAddRow=function(){
+  window.kbTableAddRow=function(where){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
+    const tb=ctx.table, m=kbTableMatrix(tb);
+    const cells=kbCellSelectedList().filter(c=>tb.contains(c));
     const rows=[...new Set(cells.map(c=>c.parentElement))];
-    const refRow=rows.length ? rows[rows.length-1] : ctx.row;
-    const row=refRow.cloneNode(true);
-    [...row.cells].forEach(function(c){ c.innerHTML='&nbsp;'; c.style.backgroundColor=''; c.style.textAlign=''; c.style.verticalAlign=''; });
-    refRow.after(row);
-    kbSetCellSel([]);
-    toastMsg('已在所选行下方插入一行');
+    const refRow=rows.length ? (where==='above' ? rows[0] : rows[rows.length-1]) : ctx.row;
+    const isHeaderRow = refRow && (refRow.parentElement.tagName==='THEAD' || (refRow===m.rows[0] && [...refRow.cells].some(function(c){ return c.tagName==='TH'; })));
+    const cellTag = (where==='above' && isHeaderRow) ? 'th' : 'td';
+    const row=document.createElement('tr');
+    for(let i=0;i<Math.max(1,m.ncols);i++){ const c=document.createElement(cellTag); c.innerHTML='&nbsp;'; row.appendChild(c); }
+    if(where==='above') refRow.before(row); else refRow.after(row);
+    kbSetCellSel([]); kbCurCell=null; kbCellAnchor=null;
+    kbEdHistCommit(); window.kbTblSync();
+    toastMsg(where==='above' ? '已在所选行上方插入一行' : '已在所选行下方插入一行');
   };
-  window.kbTableAddCol=function(){
+  window.kbTableAddCol=function(where){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
-    const idxs=[...new Set(cells.map(c=>c.cellIndex))];
-    const idx=idxs.length ? Math.max(...idxs) : ctx.cell.cellIndex;
-    [...ctx.table.rows].forEach(function(r){
-      const c=[...r.cells].find(x=>x.cellIndex===idx); if(!c) return;
-      const nc=document.createElement(c.tagName.toLowerCase());
-      nc.innerHTML='&nbsp;';
-      if(c.style.width) nc.style.width=c.style.width;
-      c.after(nc);
+    const tb=ctx.table, m=kbTableMatrix(tb);
+    const cells=kbCellSelectedList().filter(c=>tb.contains(c));
+    const posList=cells.map(function(c){ return m.byCell.get(c); }).filter(Boolean);
+    let target=0;
+    if(posList.length){
+      if(where==='left') target=Math.min.apply(null,posList.map(function(p){ return p.c; }));
+      else target=Math.max.apply(null,posList.map(function(p){ return p.c+p.cs; }));
+    } else {
+      const p=m.byCell.get(ctx.cell); if(!p) return;
+      target=where==='left' ? p.c : p.c+p.cs;
+    }
+    /* 不允许插入到跨列合并单元格的内部 */
+    for(const row of m.rows){
+      for(const c of row.cells){
+        const p=m.byCell.get(c);
+        if(p && p.c<target && p.c+p.cs>target){ toastMsg('插入位置位于合并单元格内部，请先取消合并'); return; }
+      }
+    }
+    const widths=kbTableColWidths(tb);
+    m.rows.forEach(function(row,ri){
+      let ref=null;
+      for(const c of row.cells){ const p=m.byCell.get(c); if(p && p.c>=target){ ref=c; break; } }
+      const headerRow = (row.parentElement && row.parentElement.tagName==='THEAD') || (ri===0 && [...row.cells].some(function(c){ return c.tagName==='TH'; }));
+      const nc=document.createElement(headerRow ? 'th' : 'td'); nc.innerHTML='&nbsp;';
+      if(ref) row.insertBefore(nc, ref); else row.appendChild(nc);
     });
-    kbSetCellSel([]);
-    toastMsg('已在所选列右侧插入一列');
+    if(widths.length===m.ncols){
+      const avg=Math.round(widths.reduce(function(a,b){ return a+b; },0)/widths.length);
+      const nw=widths.slice(); nw.splice(target,0,Math.max(40,Math.min(avg||100,140)));
+      kbTableApplyColWidths(tb, nw);
+    }
+    kbSetCellSel([]); kbCurCell=null; kbCellAnchor=null;
+    kbEdHistCommit(); window.kbTblSync();
+    toastMsg(where==='left' ? '已在所选列左侧插入一列' : '已在所选列右侧插入一列');
   };
   window.kbTableDelRow=function(){
     const ctx=kbTblOrWarn(); if(!ctx) return;
     const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
     const rows=[...new Set(cells.map(c=>c.parentElement))];
-    if(ctx.table.rows.length-rows.length<=0){ ctx.table.remove(); kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync(); toastMsg('表格已删除'); return; }
+    if(ctx.table.rows.length-rows.length<=0){
+      ctx.table.remove(); kbCurCell=null; kbCellSel=[]; kbCellAnchor=null;
+      kbEdHistCommit(); window.kbTblSync(); toastMsg('表格已删除'); return;
+    }
     rows.forEach(r=>r.remove());
-    kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync();
+    kbCurCell=null; kbCellSel=[]; kbCellAnchor=null;
+    kbEdHistCommit(); window.kbTblSync();
     toastMsg('已删除 '+rows.length+' 行');
   };
   window.kbTableDelCol=function(){
     const ctx=kbTblOrWarn(); if(!ctx) return;
-    const cells=kbCellSelectedList().filter(c=>ctx.table.contains(c));
-    const idxs=[...new Set(cells.map(c=>c.cellIndex))];
-    if(!idxs.length) return;
-    const maxCols=Math.max.apply(null, [...ctx.table.rows].map(r=>r.cells.length));
-    if(idxs.length>=maxCols){ ctx.table.remove(); kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync(); toastMsg('表格已删除'); return; }
-    [...ctx.table.rows].forEach(function(r){ idxs.slice().sort((a,b)=>b-a).forEach(function(idx){ const c=[...r.cells].find(x=>x.cellIndex===idx); if(c) c.remove(); }); });
-    kbCurCell=null; kbCellSel=[]; kbCellAnchor=null; window.kbTblSync();
-    toastMsg('已删除 '+idxs.length+' 列');
+    const tb=ctx.table, m=kbTableMatrix(tb);
+    const cells=kbCellSelectedList().filter(c=>tb.contains(c));
+    const delCols=new Set();
+    cells.forEach(function(c){ const p=m.byCell.get(c); if(p) for(let k=p.c;k<p.c+p.cs;k++) delCols.add(k); });
+    if(!delCols.size) return;
+    if(delCols.size>=m.ncols){
+      tb.remove(); kbCurCell=null; kbCellSel=[]; kbCellAnchor=null;
+      kbEdHistCommit(); window.kbTblSync(); toastMsg('表格已删除'); return;
+    }
+    /* 若所选列只覆盖某个合并单元格的一部分，则先提示取消合并，避免破坏结构 */
+    for(const row of m.rows){
+      for(const c of row.cells){
+        const p=m.byCell.get(c); if(!p) continue;
+        let inside=0; for(let k=p.c;k<p.c+p.cs;k++){ if(delCols.has(k)) inside++; }
+        if(inside>0 && inside<p.cs){ toastMsg('所选列包含合并单元格的一部分，请先取消合并或选中整列'); return; }
+      }
+    }
+    const widths=kbTableColWidths(tb);
+    m.rows.forEach(function(row){
+      [...row.cells].forEach(function(c){
+        const p=m.byCell.get(c); if(!p) return;
+        let all=true; for(let k=p.c;k<p.c+p.cs;k++){ if(!delCols.has(k)){ all=false; break; } }
+        if(all) c.remove();
+      });
+    });
+    if(widths.length===m.ncols){
+      const nw=widths.filter(function(_,i){ return !delCols.has(i); });
+      const m2=kbTableMatrix(tb);
+      if(nw.length===m2.ncols && nw.length) kbTableApplyColWidths(tb, nw);
+    }
+    kbCurCell=null; kbCellSel=[]; kbCellAnchor=null;
+    kbEdHistCommit(); window.kbTblSync();
+    toastMsg('已删除 '+delCols.size+' 列');
   };
 
   /* ===== 一键自动排版：表格按内容自适应、图片居中、清理空行 ===== */
@@ -4208,10 +5006,10 @@ kbInitSideResizers();
     toastMsg('已自动排版：表格自适应、图片居中、图表名居中、多余空行已清理');
   };
 
-  /* ===== 鼠标拖拽调整表格列宽 / 行高（拖动单元格右/下边框） ===== */
+  /* ===== 鼠标拖拽调整表格列宽 / 行高（拖动单元格右侧 / 下侧边框，只影响当前列 / 当前行） ===== */
   (function(){
     let drag=null;
-    const EDGE=6;
+    const EDGE=7;
     function hit(ev){
       const root=kbEdRoot(); if(!root) return null;
       const n=ev.target;
@@ -4219,56 +5017,76 @@ kbInitSideResizers();
       const cell=n.closest('td,th');
       if(!cell || !root.contains(cell)) return null;
       const r=cell.getBoundingClientRect();
-      if(ev.clientX >= r.right-EDGE) return { cell:cell, mode:'col' };
-      if(ev.clientY >= r.bottom-EDGE) return { cell:cell, mode:'row' };
-      return { cell:cell, mode:'' };
+      const dx=r.right-ev.clientX, dy=r.bottom-ev.clientY;
+      const nearR = dx>=-2 && dx<=EDGE;
+      const nearB = dy>=-2 && dy<=EDGE;
+      if(!nearR && !nearB) return null;
+      if(nearR && nearB) return { cell:cell, mode: dx<=dy ? 'col' : 'row' };
+      if(nearR) return { cell:cell, mode:'col' };
+      return { cell:cell, mode:'row' };
     }
     document.addEventListener('mousemove', function(ev){
       const root=kbEdRoot(); if(!root) return;
       if(drag){
+        drag.moved=true;
         if(drag.mode==='col'){
-          const w=Math.max(48, Math.round(drag.w0+(ev.clientX-drag.x0)));
-          if(drag.colWidths && drag.colWidths.length>drag.idx){
+          const w=Math.max(40, Math.round(drag.w0+(ev.clientX-drag.x0)));
+          if(drag.colWidths && drag.idx<drag.colWidths.length){
             const ws=drag.colWidths.slice(); ws[drag.idx]=w;
-            const cg=[...drag.table.children].find(function(ch){ return ch.tagName==='COLGROUP'; });
+            const cg=Array.from(drag.table.children).find(function(ch){ return ch.tagName==='COLGROUP'; });
             const colEl=cg ? cg.children[drag.idx] : null;
             if(colEl) colEl.style.width=w+'px';
-            drag.cells.forEach(function(c){ c.style.width=w+'px'; });
+            drag.singleCells.forEach(function(c){ c.style.width=w+'px'; });
             /* 总宽 = 各列像素宽度之和：只随当前列增减，其余列保持原宽不缩放 */
             drag.table.style.width=ws.reduce(function(a,b){ return a+b; },0)+'px';
+          } else {
+            drag.table.style.width=w+'px';
           }
         } else {
           const h=Math.max(24, Math.round(drag.h0+(ev.clientY-drag.y0)));
-          [...drag.row.cells].forEach(function(c){ c.style.height=h+'px'; });
           drag.row.style.height=h+'px';
+          drag.cells.forEach(function(c){ if(c.rowSpan<=1) c.style.height=h+'px'; });
         }
+        document.body.style.cursor = drag.mode==='col' ? 'col-resize' : 'row-resize';
         return;
       }
       if(kbCellSelectMode){ root.style.cursor=''; return; }
       const h=hit(ev);
-      if(h && h.mode){ root.style.cursor = h.mode==='col' ? 'col-resize' : 'row-resize'; }
-      else if(root.style.cursor){ root.style.cursor=''; }
+      if(h) root.style.cursor = h.mode==='col' ? 'col-resize' : 'row-resize';
+      else if(root.style.cursor) root.style.cursor='';
     }, true);
     document.addEventListener('mousedown', function(ev){
       if(kbCellSelectMode) return;
       const h=hit(ev);
-      if(!h || !h.mode) return;
+      if(!h) return;
       const cell=h.cell, table=cell.closest('table');
       if(!table) return;
-      const idx=cell.cellIndex;
-      let colWidths=null;
+      const m=kbTableMatrix(table), pos=m.byCell.get(cell);
+      if(!pos) return;
+      let colWidths=null, idx=pos.c, w0=0;
       if(h.mode==='col'){
-        /* 先把所有列固化为像素并写入 colgroup，替换原有百分比列宽，防止拖一列时其余列按比例跟着变 */
+        idx=pos.c+pos.cs-1; /* 右边缘落在最右一列，合并单元格按其末列调整，其余列不变 */
         colWidths=kbTableColWidths(table);
-        if(colWidths.length) kbTableApplyColWidths(table, colWidths);
+        if(!colWidths.length) return;
+        if(window.kbEdHistCommit) window.kbEdHistCommit(); /* 先记录拖拽前状态，保证撤销可回到原列宽 */
+        kbTableApplyColWidths(table, colWidths);
+        w0=colWidths[idx] || Math.max(40, Math.round(cell.getBoundingClientRect().width));
+      }
+      const rowIdx = h.mode==='row' ? Math.min(m.rows.length-1, pos.r+pos.rs-1) : pos.r;
+      const targetRow = table.rows[rowIdx] || cell.parentElement;
+      const singleCells=[];
+      if(h.mode==='col'){
+        m.rows.forEach(function(r){
+          Array.from(r.cells).forEach(function(c){
+            const p=m.byCell.get(c);
+            if(p && p.cs===1 && p.c===idx) singleCells.push(c);
+          });
+        });
       }
       drag={
-        mode:h.mode, table:table, idx:idx, colWidths:colWidths,
-        cells:[...table.rows].map(function(row){ return [...row.cells].find(c=>c.cellIndex===idx); }).filter(Boolean),
-        row:cell.parentElement,
-        x0:ev.clientX, y0:ev.clientY,
-        w0:h.mode==='col' ? ((colWidths && colWidths[idx]) || Math.round(cell.getBoundingClientRect().width)) : 0,
-        h0:cell.parentElement.getBoundingClientRect().height
+        mode:h.mode, table:table, idx:idx, colWidths:colWidths, singleCells:singleCells,
+        row:targetRow, cells:Array.from(targetRow.cells),
+        x0:ev.clientX, y0:ev.clientY, w0:w0, h0:Math.max(24, Math.round(targetRow.getBoundingClientRect().height)), moved:false
       };
       if(h.mode==='col') table.style.tableLayout='fixed';
       ev.preventDefault(); ev.stopPropagation();
@@ -4278,10 +5096,15 @@ kbInitSideResizers();
     }, true);
     document.addEventListener('mouseup', function(){
       if(!drag) return;
-      drag=null;
+      const d=drag; drag=null;
       document.body.style.cursor='';
       document.body.classList.remove('kb-dragging');
       const root=kbEdRoot(); if(root) root.style.cursor='';
+      if(d.moved){
+        if(window.kbEdHistCommit) window.kbEdHistCommit();
+        if(window.kbTblSync) window.kbTblSync();
+        toastMsg(d.mode==='col' ? '列宽已调整（仅影响当前列）' : '行高已调整');
+      }
     }, true);
   })();
 
@@ -4371,60 +5194,76 @@ kbInitSideResizers();
         <div class="f-group"><label>上级条目</label><select id="fItParent"><option value="">（无，作为一级）</option>${parentOptions}</select></div></div>
       <div class="f-group"><label>正文（纯文本 / HTML / 图片 / 文档，可直接粘贴文字与图片）</label>
 <div class="kb-ed-toolbar">
-          <div class="kb-ed-group kb-ed-history">
+          <div class="kb-ed-group kb-ed-history kb-ed-quick">
             <button type="button" class="kb-ed-ico-btn" id="kbEdUndoBtn" onclick="kbEdUndo()" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
             <button type="button" class="kb-ed-ico-btn" id="kbEdRedoBtn" onclick="kbEdRedo()" title="恢复 (Ctrl+Y / Ctrl+Shift+Z)" aria-label="恢复" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
           </div>
-          <span class="kb-ed-sep"></span>
           <div class="kb-ed-group">
-            <select class="kb-ed-select" title="字体" onchange="kbEdFontFamily(this.value, this.selectedOptions[0].dataset.latin==='1'); this.value='';">
+            <select class="kb-ed-select" title="字体" aria-label="字体" onchange="kbEdFontFamily(this.value, this.selectedOptions[0].dataset.latin==='1'); this.value='';">
               <option value="">字体</option>
-              <option value="'Microsoft YaHei', sans-serif">微软雅黑</option>
-              <option value="SimSun, serif">宋体</option>
-              <option value="FangSong, serif">仿宋</option>
-              <option value="SimHei, sans-serif">黑体</option>
-              <option value="'Times New Roman', serif" data-latin="1">Times New Roman（仅西文）</option>
-              <option value="Arial, sans-serif" data-latin="1">Arial（仅西文）</option>
+              <optgroup label="常用中文字体">
+                <option value="'Microsoft YaHei', sans-serif">微软雅黑</option>
+                <option value="SimSun, serif">宋体</option>
+                <option value="SimHei, sans-serif">黑体</option>
+                <option value="FangSong, serif">仿宋</option>
+                <option value="KaiTi, serif">楷体</option>
+                <option value="DengXian, sans-serif">等线</option>
+                <option value="STZhongsong, serif">华文中宋</option>
+                <option value="STKaiti, serif">华文楷体</option>
+                <option value="STFangsong, serif">华文仿宋</option>
+                <option value="YouYuan, sans-serif">幼圆</option>
+                <option value="LiSu, serif">隶书</option>
+              </optgroup>
+              <optgroup label="免费开源 / 系统字体">
+                <option value="'Source Han Sans SC', 'Noto Sans SC', sans-serif">思源黑体</option>
+                <option value="'Source Han Serif SC', 'Noto Serif SC', serif">思源宋体</option>
+                <option value="'LXGW WenKai', 'KaiTi', serif">霞鹜文楷</option>
+                <option value="'PingFang SC', 'Microsoft YaHei', sans-serif">苹方</option>
+              </optgroup>
+              <optgroup label="西文字体（仅西文）">
+                <option value="'Times New Roman', serif" data-latin="1">Times New Roman</option>
+                <option value="Arial, sans-serif" data-latin="1">Arial</option>
+                <option value="Georgia, serif" data-latin="1">Georgia</option>
+                <option value="Calibri, sans-serif" data-latin="1">Calibri</option>
+                <option value="Cambria, serif" data-latin="1">Cambria</option>
+                <option value="Verdana, sans-serif" data-latin="1">Verdana</option>
+                <option value="Consolas, monospace" data-latin="1">Consolas</option>
+              </optgroup>
             </select>
-            <select class="kb-ed-select" title="字号" onchange="kbEdFontSize(this.value); this.value='';">
+            <select class="kb-ed-select" title="字号" aria-label="字号" onchange="kbEdFontSize(this.value); this.value='';">
               <option value="">字号</option>
-              <option value="12px">12</option>
-              <option value="14px">14</option>
-              <option value="16px">16</option>
-              <option value="18px">18</option>
-              <option value="20px">20</option>
-              <option value="24px">24</option>
-              <option value="28px">28</option>
-              <option value="32px">32</option>
+              ${KB_FONT_SIZES.map(function(s){ return '<option value="'+s+'px">'+s+'</option>'; }).join('')}
             </select>
+            <button type="button" class="btn btn-sm kb-ed-fs-btn" onclick="kbEdFontStep(1)" title="增大字号" aria-label="增大字号">A<sup>+</sup></button>
+            <button type="button" class="btn btn-sm kb-ed-fs-btn" onclick="kbEdFontStep(-1)" title="减小字号" aria-label="减小字号">A<sup>-</sup></button>
           </div>
-          <span class="kb-ed-sep"></span>
           <div class="kb-ed-group">
             <button type="button" class="btn btn-sm" onclick="kbEdExec('bold')" title="加粗 (Ctrl+B)"><b>B</b></button>
-            <button type="button" class="btn btn-sm" onclick="kbEdExec('italic')" title="斜体 (Ctrl+I)"><i style="font-family:Georgia,serif">I</i></button>
+            <button type="button" class="btn btn-sm" onclick="kbEdExec('italic')" title="斜体 (Ctrl+I)" style="font-family:Georgia,serif;font-style:italic">I</button>
             <button type="button" class="btn btn-sm" onclick="kbEdExec('underline')" title="下划线 (Ctrl+U)"><u>U</u></button>
             <button type="button" class="btn btn-sm" onclick="kbEdExec('strikeThrough')" title="删除线"><s>S</s></button>
             <button type="button" class="btn btn-sm" onclick="kbEdExec('superscript')" title="上标">X²</button>
             <button type="button" class="btn btn-sm" onclick="kbEdExec('subscript')" title="下标">X₂</button>
             <button type="button" class="btn btn-sm" title="文字颜色" onclick="kbEdOpenColor('color', this)"><span style="color:#c02a3a;font-weight:700">A</span></button>
             <button type="button" class="btn btn-sm" title="突出显示" onclick="kbEdOpenColor('hilite', this)"><span style="background:#fff3a0;padding:0 4px;border-radius:3px">▮</span></button>
+            <button type="button" class="btn btn-sm kb-ed-btn-text" onclick="kbEdClearFormat()" title="清除所选文字的格式">清除格式</button>
           </div>
-          <span class="kb-ed-sep"></span>
           <div class="kb-ed-group">
             <button type="button" class="btn btn-sm" onclick="kbEdAlign('justifyLeft')" title="左对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
             <button type="button" class="btn btn-sm" onclick="kbEdAlign('justifyCenter')" title="居中对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
             <button type="button" class="btn btn-sm" onclick="kbEdAlign('justifyRight')" title="右对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
             <button type="button" class="btn btn-sm" onclick="kbEdAlign('justifyFull')" title="两端对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
-            <select class="kb-ed-select" title="行间距" onchange="kbEdLineHeight(this.value); this.value='';">
+            <select class="kb-ed-select" title="行间距" aria-label="行间距" onchange="kbEdLineHeight(this.value); this.value='';">
               <option value="">行距</option>
               <option value="1.0">单倍</option>
+              <option value="1.25">1.25 倍</option>
               <option value="1.5">1.5 倍</option>
+              <option value="1.75">1.75 倍</option>
               <option value="2.0">2 倍</option>
               <option value="2.5">2.5 倍</option>
               <option value="3.0">3 倍</option>
             </select>
           </div>
-          <span class="kb-ed-sep"></span>
           <div class="kb-ed-group">
             <button type="button" class="btn btn-sm kb-ed-btn-text" onclick="kbEdInsertTable()" title="插入表格"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>表格</button>
             <button type="button" class="btn btn-sm kb-ed-btn-text" onclick="kbEdInsertImageClick()" title="插入图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>图片</button>
@@ -4432,9 +5271,7 @@ kbInitSideResizers();
             <button type="button" class="btn btn-sm kb-ed-btn-text" onclick="document.getElementById('fItFiles').click()" title="导入文件（作为附件链接插入正文）">附件</button>
             <button type="button" class="btn btn-sm kb-ed-btn-text" onclick="kbEdOpenFormula()" title="插入 LaTeX / MathML 公式"><span style="font-family:Georgia,serif;font-style:italic;font-weight:600">ƒx</span> 公式</button>
           </div>
-          <span class="kb-ed-sep"></span>
           <div class="kb-ed-group">
-            <button type="button" class="btn btn-sm kb-ed-btn-text" onclick="kbEdClearFormat()" title="清除所选文字的格式">清除格式</button>
             <button type="button" class="btn btn-sm kb-ed-btn-text" onclick="kbAutoLayout()" title="表格按内容自适应、图片居中、清理多余空行">自动排版</button>
           </div>
           <div class="kb-ed-break"></div>
@@ -4453,54 +5290,17 @@ kbInitSideResizers();
           </span>
           <span class="kb-ed-tbl-ops" id="kbTableOps" style="display:none;">
             <span class="kb-ed-lab">表格工具</span>
-            <select class="kb-ed-select" title="表格宽度" onchange="kbTableSetWidth(this.value); this.value='';">
-              <option value="">宽度</option>
-              <option value="100%">100%</option>
-              <option value="95%">95%</option>
-              <option value="90%">90%</option>
-              <option value="85%">85%</option>
-              <option value="80%">80%</option>
-              <option value="75%">75%</option>
-              <option value="70%">70%</option>
-              <option value="60%">60%</option>
-              <option value="50%">50%</option>
-            </select>
-            <input class="kb-ed-num" type="number" min="120" step="20" placeholder="宽 px" title="自定义表格宽度（像素）" onchange="if(this.value!==''){kbTableSetWidthPx(this.value);this.value='';}">
+            <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('rows', this)" title="行高、列宽、插入/删除行列、表格位置">行和列</button>
+            <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('merge', this)" title="合并/取消合并单元格">合并</button>
+            <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('wrap', this)" title="自动换行 / 单元格内换行">换行</button>
+            <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('border', this)" title="表格边框：框线位置、线型、颜色、线宽">边框</button>
+            <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('style', this)" title="表格样式与主题色">表格样式</button>
+            <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('cell', this)" title="单元格对齐、填充、多选">单元格</button>
             <span class="kb-ed-sep"></span>
-            <span class="kb-ed-lab">位置</span>
-            <button type="button" class="btn btn-sm" id="kbTblAlignLeft" onclick="kbTableAlign('left')" title="表格靠左对齐">左</button>
-            <button type="button" class="btn btn-sm" id="kbTblAlignCenter" onclick="kbTableAlign('center')" title="表格水平居中">居中</button>
-            <button type="button" class="btn btn-sm" id="kbTblAlignRight" onclick="kbTableAlign('right')" title="表格靠右对齐">右</button>
-            <span class="kb-ed-sep"></span>
-            <input class="kb-ed-num" type="number" min="20" step="10" placeholder="列宽 px" title="设置所选单元格所在列的宽度" onchange="kbTableSetColWidth(this.value); this.value='';">
-            <input class="kb-ed-num" type="number" min="16" step="4" placeholder="行高 px" title="设置所选单元格所在行的高度" onchange="kbTableSetRowHeight(this.value); this.value='';">
-            <select class="kb-ed-select" title="线宽" onchange="kbTableSetBorder(this.value); this.value='';">
-              <option value="">线宽</option>
-              <option value="0.5px">0.5 px</option>
-              <option value="1px">1 px</option>
-              <option value="1.5px">1.5 px</option>
-              <option value="2px">2 px</option>
-              <option value="3px">3 px</option>
-            </select>
-            <span class="kb-ed-sep"></span>
-            <span class="kb-ed-lab">单元格</span>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('left')" title="所选单元格内容左对齐">左</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('center')" title="所选单元格内容水平居中">中</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellAlign('right')" title="所选单元格内容右对齐">右</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellVAlign('top')" title="所选单元格内容顶端对齐">顶</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellVAlign('middle')" title="所选单元格内容垂直居中">中</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableCellVAlign('bottom')" title="所选单元格内容底端对齐">底</button>
-            <input type="color" class="kb-ed-color" value="#eef4fa" title="所选单元格填充底色" onchange="kbTableCellBg(this.value)">
-            <button type="button" class="btn btn-sm" onclick="kbTableCellBg('')" title="清除所选单元格填充色">无底色</button>
-            <span class="kb-ed-sep"></span>
-            <button type="button" class="btn btn-sm" id="kbTblSelModeBtn" onclick="kbTableToggleSelectMode()" title="开启后拖动鼠标可框选多个单元格，批量修改">多选单元格</button>
+            <button type="button" class="btn btn-sm" id="kbTblSelModeBtn" onclick="kbTableToggleSelectMode()" title="开启后拖动鼠标可框选多个单元格，批量修改">多选</button>
             <button type="button" class="btn btn-sm" onclick="kbTableSelectAllCells()" title="选中当前表格全部单元格">全选</button>
             <span class="kb-ed-count" id="kbTblSelInfo"></span>
-            <span class="kb-ed-sep"></span>
-            <button type="button" class="btn btn-sm" onclick="kbTableAddRow()" title="在所选行下方插入一行">+ 行</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableAddCol()" title="在所选列右侧插入一列">+ 列</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableDelRow()" title="删除所选行">− 行</button>
-            <button type="button" class="btn btn-sm" onclick="kbTableDelCol()" title="删除所选列">− 列</button>
+            <span class="kb-ed-hint">拖动单元格右边框调列宽，下边框调行高</span>
           </span>
         </div>
         <div id="fItContent" class="kb-rich-editor" contenteditable="true">${it.content||''}</div>
@@ -4533,11 +5333,22 @@ kbInitSideResizers();
           if(k==='z' && !ev.shiftKey){ ev.preventDefault(); window.kbEdUndo(); return; }
           if(k==='y' || (k==='z' && ev.shiftKey)){ ev.preventDefault(); window.kbEdRedo(); return; }
         }
-        /* 仅 Enter 产生段落换行；Shift/Ctrl/Alt+Enter 不插入软换行 <br>，统一按段落处理 */
-        if(ev.key === 'Enter' && (ev.shiftKey || ev.ctrlKey || ev.altKey)){
-          ev.preventDefault();
-          document.execCommand('insertParagraph', false, null);
+        /* 单元格内换行：Alt+Enter / Shift+Enter 在光标处插入换行，不拆分单元格；普通 Enter 仍按段落处理 */
+        if(ev.key === 'Enter'){
+          const inCell = ev.target && ev.target.closest ? ev.target.closest('td,th') : null;
+          if(inCell && edRoot.contains(inCell) && (ev.altKey || ev.shiftKey || ev.metaKey)){
+            ev.preventDefault();
+            window.kbTableInsertLineBreak();
+            return;
+          }
+          if(ev.shiftKey || ev.ctrlKey || ev.altKey){
+            ev.preventDefault();
+            document.execCommand('insertParagraph', false, null);
+          }
         }
+      });
+      edRoot.addEventListener('scroll', function(){
+        if(typeof window.kbEdPopClose==='function') window.kbEdPopClose();
       });
       edRoot.addEventListener('click', ev => {
         const img = ev.target.closest('img');
