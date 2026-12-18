@@ -747,7 +747,8 @@ html.dark .chip:hover { border-color:#4a4f56; }
 .kb-ed-img-ops .kb-ed-sep, .kb-ed-tbl-ops .kb-ed-sep { width:1px; height:18px; background:var(--divider); margin:0 2px; flex:none; }
 .kb-ed-tbl-ops { gap:1px; }
 .kb-ed-tbl-ops .btn-sm { padding:0 6px; font-size:12px; min-width:26px; height:27px; }
-.kb-ed-tbl-ops input.kb-ed-num { width:64px; padding:0 5px; }
+.kb-ed-tbl-ops select.kb-ed-select { height:27px; font-size:12px; padding:0 18px 0 6px; }
+.kb-ed-tbl-ops input.kb-ed-num { width:62px; height:27px; padding:0 5px; }
 .kb-ed-tbl-ops .kb-ed-lab { padding:2px 6px; margin-right:2px; }
 .kb-ed-tbl-ops .kb-ed-btn-on { background:var(--brand) !important; color:#fff !important; border-color:var(--brand) !important; }
 .kb-ed-tbl-ops .kb-ed-count { font-size:11.5px; color:var(--brand-ink); font-weight:600; white-space:nowrap; padding:0 3px; }
@@ -891,7 +892,7 @@ body.kb-dragging, body.kb-dragging * { user-select:none !important; }
   border-collapse:separate; border-spacing:0; box-sizing:border-box;
   border:var(--kb-bw, 1px) var(--kbt-ls, solid) var(--kbt-tbl-border);
   border-radius:10px; overflow:hidden; background:var(--bg);
-  font-size:14px; line-height:1.65; max-width:100%;
+  font-size:14px; line-height:1.65; max-width:none;
 }
 .card .card-body table:not(.kb-xls) td, .card .card-body table:not(.kb-xls) th,
 .kb-rich-editor table:not(.kb-xls) td, .kb-rich-editor table:not(.kb-xls) th {
@@ -4338,39 +4339,52 @@ kbInitSideResizers();
   function kbTableColWidths(tb){
     if(!tb || !tb.rows || !tb.rows.length) return [];
     const m=kbTableMatrix(tb); const n=m.ncols; if(!n) return [];
-    const cg=Array.from(tb.children).find(function(ch){ return ch.tagName==='COLGROUP'; });
-    if(cg){
-      const cgW=Array.from(cg.children).filter(function(ch){ return ch.tagName==='COL'; }).map(function(col){ const v=parseFloat(col.style.width)||0; return v>0 ? Math.round(v) : 0; });
-      if(cgW.length===n && cgW.every(function(w){ return w>0; })) return cgW;
-    }
     const tblW=Math.max(60, Math.round(tb.getBoundingClientRect().width));
     const sums=new Array(n).fill(0), cnts=new Array(n).fill(0);
+    /* 始终按实际渲染宽度测量（不能直接读 col.style.width：数据表大量使用百分比列宽，parseFloat('14.3%') 会被误当成 14px，
+       拖拽开始时整表列宽被写成 14px/21px，导致其余列全部变成极窄） */
     m.rows.forEach(function(row){
       Array.from(row.cells).forEach(function(cell){
         const pos=m.byCell.get(cell); if(!pos) return;
-        if(pos.cs===1){ sums[pos.c]+=cell.getBoundingClientRect().width; cnts[pos.c]++; }
+        if(pos.cs===1){
+          const w=cell.getBoundingClientRect().width;
+          if(w>0){ sums[pos.c]+=w; cnts[pos.c]++; }
+        }
       });
     });
-    m.rows.forEach(function(row){
-      Array.from(row.cells).forEach(function(cell){
-        const pos=m.byCell.get(cell); if(!pos || pos.cs<=1) return;
-        const w=cell.getBoundingClientRect().width/pos.cs;
-        for(let c=pos.c;c<pos.c+pos.cs;c++){ if(cnts[c]===0){ sums[c]+=w; cnts[c]=0.0001; } }
+    /* 某些逻辑列整列都被跨列合并单元格覆盖：把合并单元格的实际宽度均分给这些列 */
+    let measured=0; for(let c=0;c<n;c++) if(cnts[c]>0) measured++;
+    if(measured<n){
+      m.rows.forEach(function(row){
+        Array.from(row.cells).forEach(function(cell){
+          const pos=m.byCell.get(cell); if(!pos || pos.cs<=1) return;
+          let unknown=0;
+          for(let c=pos.c;c<pos.c+pos.cs && c<n;c++) if(!(cnts[c]>0)) unknown++;
+          if(!unknown) return;
+          const w=cell.getBoundingClientRect().width/unknown;
+          if(w>0){ for(let c=pos.c;c<pos.c+pos.cs && c<n;c++){ if(!(cnts[c]>0)){ sums[c]+=w; cnts[c]=1; } } }
+        });
       });
-    });
+    }
     const fallback=tblW/n;
-    return Array.from({length:n}, function(_,c){
+    const widths=Array.from({length:n}, function(_,c){
       const v=cnts[c]>0 ? sums[c]/cnts[c] : fallback;
-      return Math.max(24, Math.round(v||fallback));
+      return Math.max(16, Math.round(v||fallback));
     });
+    /* 若测量值之和与表格实际渲染宽度偏差较大（隐藏/缩放异常等），按比例校正回原表格宽度 */
+    const total=widths.reduce(function(a,b){ return a+b; },0);
+    if(total>0 && Math.abs(total-tblW)>3){
+      const k=tblW/total;
+      for(let i=0;i<n;i++) widths[i]=Math.max(16, Math.round(widths[i]*k));
+    }
+    return widths;
   }
   /* 应用各逻辑列宽度：写入 colgroup + 固定布局，表格总宽=各列之和，其余列保持原宽 */
   function kbTableApplyColWidths(tb, widths){
     if(!tb || !widths || !widths.length) return;
     const m=kbTableMatrix(tb);
     const n=Math.max(1, m.ncols || widths.length);
-    const ws=Array.from({length:n}, function(_,i){ return Math.max(20, Math.round(Number(widths[i])||0)); });
-    ws.forEach(function(w,i){ if(!w) ws[i]=80; });
+    const ws=Array.from({length:n}, function(_,i){ const v=Math.round(Number(widths[i])||0); return v>0 ? Math.max(20, v) : 80; });
     Array.from(tb.children).forEach(function(ch){ if(ch.tagName==='COLGROUP') ch.remove(); });
     const cg=document.createElement('colgroup');
     ws.forEach(function(w){ const col=document.createElement('col'); col.style.width=w+'px'; cg.appendChild(col); });
@@ -4430,7 +4444,9 @@ kbInitSideResizers();
     if(a==='left'){ ctx.table.style.marginLeft='0px'; ctx.table.style.marginRight='auto'; }
     else if(a==='center'){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='auto'; }
     else if(a==='right'){ ctx.table.style.marginLeft='auto'; ctx.table.style.marginRight='0px'; }
+    kbEdHistCommit();
     window.kbTblSync();
+    toastMsg(a==='left' ? '表格已靠左对齐' : a==='center' ? '表格已水平居中' : '表格已靠右对齐');
   };
   window.kbTableSetColWidth=function(v){
     const n=parseInt(v,10); if(!n || n<20) return;
@@ -4717,7 +4733,6 @@ kbInitSideResizers();
         <div class="pop-row"><label>行高</label><input id="kbPopRowH" type="number" min="16" step="4" placeholder="px"><button type="button" class="pop-mini-btn" onclick="kbTableSetRowHeight(document.getElementById('kbPopRowH').value);kbEdPopRefresh()">应用</button></div>
         <div class="pop-row"><label>列宽</label><input id="kbPopColW" type="number" min="20" step="10" placeholder="px"><button type="button" class="pop-mini-btn" onclick="kbTableSetColWidth(document.getElementById('kbPopColW').value);kbEdPopRefresh()">应用</button></div>
         <div class="pop-row"><label>表宽</label><select onchange="kbTableSetWidth(this.value);kbEdPopRefresh()"><option value="">按比例</option><option value="100%">100%</option><option value="95%">95%</option><option value="90%">90%</option><option value="85%">85%</option><option value="80%">80%</option><option value="75%">75%</option><option value="70%">70%</option><option value="60%">60%</option></select><input type="number" min="120" step="20" placeholder="像素" onchange="if(this.value!==''){kbTableSetWidthPx(this.value);this.value='';kbEdPopRefresh();}"></div>
-        <div class="pop-row"><label>位置</label><button type="button" class="pop-mini-btn" id="kbTblAlignLeft" onclick="kbTableAlign('left');kbEdPopRefresh()">靠左</button><button type="button" class="pop-mini-btn" id="kbTblAlignCenter" onclick="kbTableAlign('center');kbEdPopRefresh()">居中</button><button type="button" class="pop-mini-btn" id="kbTblAlignRight" onclick="kbTableAlign('right');kbEdPopRefresh()">靠右</button></div>
         <div class="pop-section">
           <button type="button" class="pop-item" onclick="kbTableAddRow('above');kbEdPopClose()">在上方插入行</button>
           <button type="button" class="pop-item" onclick="kbTableAddRow('below');kbEdPopClose()">在下方插入行</button>
@@ -5290,6 +5305,24 @@ kbInitSideResizers();
           </span>
           <span class="kb-ed-tbl-ops" id="kbTableOps" style="display:none;">
             <span class="kb-ed-lab">表格工具</span>
+            <button type="button" class="btn btn-sm" id="kbTblAlignLeft" onclick="kbTableAlign('left')" title="表格靠左对齐">靠左</button>
+            <button type="button" class="btn btn-sm" id="kbTblAlignCenter" onclick="kbTableAlign('center')" title="表格水平居中">居中</button>
+            <button type="button" class="btn btn-sm" id="kbTblAlignRight" onclick="kbTableAlign('right')" title="表格靠右对齐">靠右</button>
+            <span class="kb-ed-sep"></span>
+            <select class="kb-ed-select" title="表格宽度" aria-label="表格宽度" onchange="kbTableSetWidth(this.value); this.value='';">
+              <option value="">表宽</option>
+              <option value="100%">100%</option>
+              <option value="95%">95%</option>
+              <option value="90%">90%</option>
+              <option value="85%">85%</option>
+              <option value="80%">80%</option>
+              <option value="75%">75%</option>
+              <option value="70%">70%</option>
+              <option value="60%">60%</option>
+              <option value="50%">50%</option>
+            </select>
+            <input class="kb-ed-num" type="number" min="120" step="20" placeholder="宽 px" title="自定义表格宽度（像素）" onchange="if(this.value!==''){kbTableSetWidthPx(this.value);this.value='';}">
+            <span class="kb-ed-sep"></span>
             <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('rows', this)" title="行高、列宽、插入/删除行列、表格位置">行和列</button>
             <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('merge', this)" title="合并/取消合并单元格">合并</button>
             <button type="button" class="btn btn-sm kb-ed-dd-btn" onclick="kbEdPopOpen('wrap', this)" title="自动换行 / 单元格内换行">换行</button>
@@ -5300,7 +5333,7 @@ kbInitSideResizers();
             <button type="button" class="btn btn-sm" id="kbTblSelModeBtn" onclick="kbTableToggleSelectMode()" title="开启后拖动鼠标可框选多个单元格，批量修改">多选</button>
             <button type="button" class="btn btn-sm" onclick="kbTableSelectAllCells()" title="选中当前表格全部单元格">全选</button>
             <span class="kb-ed-count" id="kbTblSelInfo"></span>
-            <span class="kb-ed-hint">拖动单元格右边框调列宽，下边框调行高</span>
+            <span class="kb-ed-hint">拖动右边框调列宽，下边框调行高</span>
           </span>
         </div>
         <div id="fItContent" class="kb-rich-editor" contenteditable="true">${it.content||''}</div>
