@@ -1184,7 +1184,44 @@ html.dark .kb-fav.active { color:var(--yellow); }
 .kb-import-extracted { white-space:normal; overflow-wrap:anywhere; }
 .kb-import-extracted pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.65 ui-monospace,Consolas,monospace; padding:12px; border-radius:8px; background:var(--bg-mute); max-height:none; }
 #kbPrintExport { display:none; }
-@media print { body > *:not(#kbPrintExport) { display:none!important; } #kbPrintExport { display:block!important; color:#222!important; background:#fff!important; font-family:Arial,"Microsoft YaHei",sans-serif; font-size:11pt; line-height:1.65; padding:0; } #kbPrintExport h1 { font-size:22pt; margin:0 0 8pt; } #kbPrintExport h2 { font-size:16pt; border-bottom:1px solid #bbb; margin:22pt 0 8pt; padding-bottom:4pt; page-break-after:avoid; } #kbPrintExport h3 { font-size:12pt; margin:12pt 0 4pt; page-break-after:avoid; } #kbPrintExport article { page-break-inside:avoid; border:1px solid #ddd; border-radius:6px; padding:10pt; margin:0 0 10pt; } #kbPrintExport img { max-width:100%; max-height:500px; } #kbPrintExport a { color:#23408f; text-decoration:underline; } }
+@media print {
+  @page { size: A4; margin: 12mm 10mm; }
+  html, body { background:#fff !important; }
+  body > *:not(#kbPrintExport) { display:none!important; }
+  #kbPrintExport { display:block!important; width:100%; max-width:100%; color:#222!important; background:#fff!important; font-family:Arial,"Microsoft YaHei",sans-serif; font-size:11pt; line-height:1.65; padding:0; overflow:visible!important; }
+  #kbPrintExport h1 { font-size:22pt; margin:0 0 8pt; }
+  #kbPrintExport h2 { font-size:16pt; border-bottom:1px solid #bbb; margin:22pt 0 8pt; padding-bottom:4pt; page-break-after:avoid; break-after:avoid; }
+  #kbPrintExport h3 { font-size:12pt; margin:12pt 0 4pt; page-break-after:avoid; break-after:avoid; }
+  #kbPrintExport article { page-break-inside:auto; break-inside:auto; border:1px solid #ddd; border-radius:6px; padding:10pt; margin:0 0 10pt; overflow:visible!important; }
+  #kbPrintExport img { max-width:100%!important; height:auto!important; max-height:500px; }
+  #kbPrintExport a { color:#23408f; text-decoration:underline; }
+  /* PDF 表格：按页面宽度自适应，强制显示完整线框，禁止横向溢出被裁切 */
+  #kbPrintExport table, #kbPrintExport table.kb-xls {
+    display:table!important; width:100%!important; max-width:100%!important; min-width:0!important;
+    table-layout:fixed!important; border-collapse:collapse!important; border-spacing:0!important;
+    margin:8pt auto!important; font-size:9pt!important; line-height:1.45!important;
+    page-break-inside:auto!important; break-inside:auto!important; overflow:visible!important;
+    border:1pt solid #7f8791!important;
+  }
+  #kbPrintExport table colgroup, #kbPrintExport table col { width:auto!important; min-width:0!important; max-width:none!important; }
+  #kbPrintExport table thead { display:table-header-group; }
+  #kbPrintExport table tbody { display:table-row-group; }
+  #kbPrintExport table tr { page-break-inside:avoid!important; break-inside:avoid!important; }
+  #kbPrintExport table th, #kbPrintExport table td {
+    box-sizing:border-box!important; border:0.6pt solid #7f8791!important;
+    padding:3.5pt 4pt!important; width:auto!important; min-width:0!important; max-width:none!important;
+    white-space:normal!important; word-break:break-word!important; overflow-wrap:anywhere!important;
+    vertical-align:middle!important; background-clip:padding-box;
+  }
+  #kbPrintExport table th { background:#eef1f5!important; color:#222!important; font-weight:600!important; text-align:center!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #kbPrintExport table td { background-color:transparent; }
+  #kbPrintExport table p { margin:2pt 0!important; }
+  #kbPrintExport table img { max-width:100%!important; height:auto!important; max-height:360px!important; object-fit:contain!important; display:block; margin:0 auto; }
+  #kbPrintExport table.kb-print-wide { font-size:8.3pt!important; }
+  #kbPrintExport table.kb-print-wide th, #kbPrintExport table.kb-print-wide td { padding:3pt 3.5pt!important; }
+  #kbPrintExport table.kb-print-xwide { font-size:7.2pt!important; line-height:1.35!important; }
+  #kbPrintExport table.kb-print-xwide th, #kbPrintExport table.kb-print-xwide td { padding:2.5pt 2.5pt!important; }
+}
 /* ===== 正文图片灯箱：双击图片放大，可滚轮缩放 / 拖动 / Esc 关闭 ===== */
 .kb-lightbox { position:fixed; inset:0; z-index:1200; background:rgba(10,13,18,.86); display:none; overflow:hidden; touch-action:none; }
 .kb-lightbox.active { display:block; }
@@ -5562,6 +5599,50 @@ kbInitSideResizers();
   };
   function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 
+  /* 将正文里的表格按原列宽比例换算成百分比并固定布局，保证打印时铺满页面宽度且不横向截断 */
+  function kbFitPrintTables(root){
+    const tables=Array.from(root.querySelectorAll('table'));
+    tables.forEach(function(tb){
+      const doc=tb.ownerDocument;
+      const cg=Array.from(tb.children).find(function(ch){ return ch.tagName==='COLGROUP'; });
+      const cgCols=cg?Array.from(cg.children).filter(function(ch){ return ch.tagName==='COL'; }):[];
+      let n=cgCols.length;
+      if(!n){
+        n=0;
+        Array.from(tb.rows||[]).forEach(function(r){ let c=0; Array.from(r.cells||[]).forEach(function(cell){ c+=(cell.colSpan||1); }); if(c>n)n=c; });
+      }
+      n=Math.max(n,1);
+      const tblW=parseFloat(tb.style.width)||0;
+      let weights=cgCols.map(function(col){
+        const raw=(col.style.width||col.getAttribute('width')||'').trim();
+        const m=raw.match(/^([\d.]+)(px|%)?$/i);
+        if(!m) return 0;
+        const v=parseFloat(m[1]); if(!(v>0)) return 0;
+        const unit=(m[2]||'px').toLowerCase();
+        return unit==='%' ? v/100*(tblW||700) : v;
+      });
+      if(weights.length!==n || weights.some(function(w){ return !(w>0); })) weights=new Array(n).fill(1);
+      let total=weights.reduce(function(a,b){ return a+b; },0)||n;
+      let pct=weights.map(function(w){ return Math.max(5, w/total*100); });
+      const sum=pct.reduce(function(a,b){ return a+b; },0);
+      pct=pct.map(function(p){ return p/sum*100; });
+      if(cg) cg.remove();
+      const newCg=doc.createElement('colgroup');
+      pct.forEach(function(p){ const col=doc.createElement('col'); col.setAttribute('style','width:'+p.toFixed(2)+'%'); newCg.appendChild(col); });
+      tb.insertBefore(newCg, tb.firstChild);
+      tb.setAttribute('style','width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:0 auto;');
+      tb.classList.add('kb-print-table');
+      if(n>=10) tb.classList.add('kb-print-xwide'); else if(n>=7) tb.classList.add('kb-print-wide');
+      tb.querySelectorAll('th,td').forEach(function(cell){
+        cell.removeAttribute('width'); cell.removeAttribute('height');
+        if(cell.style){
+          cell.style.removeProperty('width'); cell.style.removeProperty('min-width'); cell.style.removeProperty('max-width');
+          cell.style.removeProperty('white-space'); cell.style.removeProperty('overflow-wrap'); cell.style.removeProperty('word-break');
+        }
+      });
+    });
+  }
+
   function resolveHTMLForPrint(html, mode, pathMap){
     const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html');const root=d.body.firstElementChild;
     const refs=[...root.querySelectorAll('[data-kb-attachment], [data-kb-attachment-image]')];
@@ -5581,6 +5662,7 @@ kbInitSideResizers();
         }
       }
     });
+    if(mode==='print') kbFitPrintTables(root);
     return root.innerHTML.replace(/&nbsp;/g,'&#160;').replace(/&mdash;/g,'&#8212;').replace(/&ndash;/g,'&#8211;').replace(/&ldquo;/g,'&#8220;').replace(/&rdquo;/g,'&#8221;').replace(/&lsquo;/g,'&#8216;').replace(/&rsquo;/g,'&#8217;');
   }
   async function ensureExportAttachmentCache(){window.__KB_EXPORT_ATTACHMENT_CACHE__=await readAllAttachmentData();return window.__KB_EXPORT_ATTACHMENT_CACHE__;}
@@ -5601,14 +5683,17 @@ kbInitSideResizers();
     }catch(e){console.error(e);toastMsg('导出离线网页失败：'+(e.message||'未知错误'));}
   };
 
+  window.kbBuildPrintExport=function(){
+    const old=document.getElementById('kbPrintExport');if(old)old.remove();
+    const box=document.createElement('div');box.id='kbPrintExport';
+    let html=`<h1>${esc(appData.bookTitle||'知识库')}</h1><p>${esc(appData.bookDesc||'')}</p><p>导出时间：${new Date().toLocaleString()}</p>`;
+    (appData.chapters||[]).forEach((ch,ci)=>{html+=`<h2>${ci+1}. ${esc(ch.title)}</h2>`;(ch.items||[]).forEach((it,ii)=>{html+=`<article><h3>${ci+1}.${ii+1} ${esc(it.title)}${it.level&&it.level!=='normal'?' · '+levelText(it.level):''}</h3><div>${resolveHTMLForPrint(it.content||'','print')}</div>${(it.tags||[]).length?`<p><small>标签：${(it.tags||[]).map(esc).join('、')}</small></p>`:''}</article>`;});});
+    box.innerHTML=html;document.body.appendChild(box);return box;
+  };
+  window.kbPreparePrintExport=async function(){ await ensureExportAttachmentCache(); return window.kbBuildPrintExport(); };
   window.kbExportPDF=async function(){
     try{
-      await ensureExportAttachmentCache();
-      const old=document.getElementById('kbPrintExport');if(old)old.remove();
-      const box=document.createElement('div');box.id='kbPrintExport';
-      let html=`<h1>${esc(appData.bookTitle||'知识库')}</h1><p>${esc(appData.bookDesc||'')}</p><p>导出时间：${new Date().toLocaleString()}</p>`;
-      (appData.chapters||[]).forEach((ch,ci)=>{html+=`<h2>${ci+1}. ${esc(ch.title)}</h2>`;(ch.items||[]).forEach((it,ii)=>{html+=`<article><h3>${ci+1}.${ii+1} ${esc(it.title)}${it.level&&it.level!=='normal'?' · '+levelText(it.level):''}</h3><div>${resolveHTMLForPrint(it.content||'','print')}</div>${(it.tags||[]).length?`<p><small>标签：${(it.tags||[]).map(esc).join('、')}</small></p>`:''}</article>`;});});
-      box.innerHTML=html;document.body.appendChild(box);
+      const box=await window.kbPreparePrintExport();
       const clean=()=>{if(box.isConnected)box.remove();window.removeEventListener('afterprint',clean);};window.addEventListener('afterprint',clean);setTimeout(()=>{try{window.print();}finally{setTimeout(clean,120000);}},100);
       toastMsg('已打开打印窗口，请在打印目标中选择“另存为 PDF”。');
     }catch(e){toastMsg('PDF 导出失败：'+(e.message||'未知错误'));}
